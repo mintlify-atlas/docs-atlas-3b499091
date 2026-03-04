@@ -1,0 +1,78 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "Templatizer",
+  "projectDescription": "A powerful Rails application template generator for creating modern Rails 8 applications with pre-configured authentication, modern UI, and best practices.",
+  "theme": "aspen",
+  "primaryColor": "#848c8e",
+  "lightColor": "#11161e",
+  "darkColor": "#cfd0d2",
+  "navigation": {
+    "groups": [
+      {
+        "group": "Get Started",
+        "pages": [
+          "introduction",
+          "quickstart",
+          "installation"
+        ]
+      },
+      {
+        "group": "Usage",
+        "pages": [
+          "usage/creating-apps",
+          "usage/database-options",
+          "usage/customization"
+        ]
+      },
+      {
+        "group": "Templates",
+        "pages": [
+          "templates/rails-modern",
+          "templates/features",
+          "templates/creating-templates"
+        ]
+      },
+      {
+        "group": "Scripts",
+        "pages": [
+          "scripts/testing",
+          "scripts/debugging",
+          "scripts/documentation"
+        ]
+      },
+      {
+        "group": "Deployment",
+        "pages": [
+          "deployment/overview",
+          "deployment/kamal",
+          "deployment/other-platforms"
+        ]
+      },
+      {
+        "group": "Reference",
+        "pages": [
+          "reference/troubleshooting",
+          "reference/contributing",
+          "reference/changelog"
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Rails 8.1 application scaffolding with modern best practices",
+    "Complete authentication system with sessions, password reset, and magic links",
+    "Modern UI with Tailwind CSS and Hotwire integration",
+    "Smart conflict detection for directories and databases",
+    "Comprehensive testing framework for templates",
+    "PostgreSQL and SQLite database support",
+    "PWA-ready with responsive design",
+    "Built-in testing and debugging scripts"
+  ],
+  "publicApiSurface": [
+    "./templates/rails-modern/create_rails_app.sh <app_name> [sqlite]",
+    "./scripts/test-template.sh <template_name>",
+    "./scripts/debug-template.sh <template_name> [detailed]",
+    "./scripts/run-tests.sh",
+    "./scripts/generate-docs.sh"
+  ]
+}
