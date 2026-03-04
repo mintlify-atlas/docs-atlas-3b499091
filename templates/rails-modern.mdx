@@ -1,0 +1,393 @@
+---
+title: Rails Modern Template
+description: A modern Rails 8 application with authentication, Tailwind CSS, and Hotwire
+---
+
+# Rails Modern Template
+
+The Rails Modern template creates a production-ready Rails 8 application with a complete authentication system, modern UI with Tailwind CSS, and Hotwire for interactive features.
+
+## Overview
+
+This template provides a solid foundation for building modern Rails applications with all essential features pre-configured and ready to use.
+
+<CardGroup cols={2}>
+  <Card title="Authentication" icon="lock">
+    Complete user authentication with email confirmation and password reset
+  </Card>
+  <Card title="Modern UI" icon="palette">
+    Beautiful, responsive design with Tailwind CSS
+  </Card>
+  <Card title="Hotwire" icon="bolt">
+    Fast, reactive UI with Turbo and Stimulus
+  </Card>
+  <Card title="Database Support" icon="database">
+    PostgreSQL (default) or SQLite support
+  </Card>
+</CardGroup>
+
+## Quick Start
+
+<Steps>
+  <Step title="Run the template">
+    ```bash
+    cd templates/rails-modern
+    ./create_rails_app.sh MyApp
+    ```
+    
+    For SQLite instead of PostgreSQL:
+    ```bash
+    ./create_rails_app.sh MyApp sqlite
+    ```
+  </Step>
+  
+  <Step title="Navigate to your app">
+    ```bash
+    cd ../myapp
+    ```
+  </Step>
+  
+  <Step title="Start the development server">
+    ```bash
+    bin/dev
+    ```
+  </Step>
+  
+  <Step title="Visit your application">
+    Open your browser to [http://localhost:3000](http://localhost:3000)
+  </Step>
+</Steps>
+
+## Template Configuration
+
+The template is configured via `template.json`:
+
+```json
+{
+  "name": "Rails Modern App",
+  "description": "A modern Rails 8 application with authentication, Tailwind CSS, and Hotwire",
+  "version": "1.0.0",
+  "author": "Templatizer Team",
+  "framework": "rails",
+  "framework_version": "8.0",
+  "dependencies": {
+    "ruby": ">= 3.1.0",
+    "rails": ">= 8.0.0",
+    "postgresql": ">= 14.0",
+    "node": ">= 18.0"
+  },
+  "features": [
+    "authentication",
+    "tailwind-css",
+    "hotwire",
+    "postgresql",
+    "modern-ui",
+    "pwa-ready"
+  ]
+}
+```
+
+## Key Features
+
+### Authentication System
+
+The template includes a complete authentication system built from scratch:
+
+- **User Registration** with email confirmation
+- **Session Management** with secure cookies
+- **Password Reset** with token-based verification
+- **Email Confirmation** before allowing sign-in
+- **Admin Role Support** with role-based access control
+
+<CodeGroup>
+```ruby User Model
+class User < ApplicationRecord
+  has_secure_password
+  has_many :sessions, dependent: :destroy
+
+  normalizes :email_address, with: ->(e) { e.strip.downcase }
+
+  validates :email_address, presence: true, uniqueness: true, 
+            format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :password, allow_nil: true, length: { minimum: 8 }
+
+  generates_token_for :password_reset, expires_in: 20.minutes
+  generates_token_for :email_verification, expires_in: 2.days
+  
+  def admin?
+    admin
+  end
+end
+```
+
+```ruby Authentication Concern
+module Authentication
+  extend ActiveSupport::Concern
+
+  included do
+    before_action :require_authentication
+    helper_method :authenticated?
+  end
+
+  class_methods do
+    def allow_unauthenticated_access(**options)
+      skip_before_action :require_authentication, **options
+    end
+
+    def require_admin_access(**options)
+      before_action :require_admin, **options
+    end
+  end
+end
+```
+</CodeGroup>
+
+### Modern UI with Tailwind CSS
+
+The template includes a beautiful, responsive design:
+
+- **Gradient branding** with black and gray theme
+- **Responsive navigation** with mobile support
+- **Beautiful forms** with focus states and validation
+- **Flash messages** with color-coded alerts
+- **Card layouts** for content organization
+
+### Database Support
+
+<Tabs>
+  <Tab title="PostgreSQL (Default)">
+    The template uses PostgreSQL by default, which is production-ready:
+    
+    ```bash
+    ./create_rails_app.sh MyApp
+    ```
+    
+    Features:
+    - Full Rails migration support
+    - Advanced indexing
+    - Production-ready
+    - Scalable
+  </Tab>
+  
+  <Tab title="SQLite">
+    For simpler applications or development, use SQLite:
+    
+    ```bash
+    ./create_rails_app.sh MyApp sqlite
+    ```
+    
+    Features:
+    - No server setup required
+    - File-based storage
+    - Great for prototyping
+    - Easy deployment
+  </Tab>
+</Tabs>
+
+## What Gets Created
+
+When you run the template, it creates:
+
+<AccordionGroup>
+  <Accordion title="Models">
+    - `User` - User authentication and profile
+    - `Session` - Session tracking and management
+    - `Current` - Current user context
+  </Accordion>
+  
+  <Accordion title="Controllers">
+    - `ApplicationController` - Base controller with authentication
+    - `HomeController` - Landing and dashboard pages
+    - `SessionsController` - Sign in/out functionality
+    - `SignUpsController` - User registration
+    - `PasswordResetsController` - Password reset flow
+    - `EmailConfirmationsController` - Email verification
+  </Accordion>
+  
+  <Accordion title="Views">
+    - Application layout with navigation
+    - Landing page with hero section
+    - Authentication forms (sign in, sign up)
+    - Password reset forms
+    - Email confirmation pages
+    - Mailer templates (HTML emails)
+  </Accordion>
+  
+  <Accordion title="Mailers">
+    - `PasswordResetsMailer` - Password reset emails
+    - `EmailConfirmationsMailer` - Email verification emails
+  </Accordion>
+  
+  <Accordion title="Configuration">
+    - Routes with RESTful conventions
+    - Action Mailer configuration
+    - CloudMailIn SMTP support
+    - Development email viewer (Letter Opener)
+    - Tailwind CSS setup
+  </Accordion>
+</AccordionGroup>
+
+## Email Configuration
+
+The template includes email configuration for both development and production:
+
+### Development
+
+Emails are displayed in the browser using Letter Opener Web:
+
+```ruby
+# Visit http://localhost:3000/letter_opener to see sent emails
+Rails.application.config.action_mailer.delivery_method = :letter_opener_web
+```
+
+### Production
+
+Optional CloudMailIn SMTP configuration:
+
+```ruby
+# Set environment variable:
+CLOUDMAILIN_SMTP_URL=smtp://username:password@host:port?starttls=true
+
+# The template automatically configures SMTP if this variable is present
+```
+
+<Note>
+You can also use any other SMTP provider by configuring `ActionMailer::Base.smtp_settings` in `config/initializers/action_mailer.rb`.
+</Note>
+
+## Conflict Detection
+
+The template includes smart conflict detection:
+
+<Warning>
+Before creating your app, the template checks for:
+- Existing directory with the same name
+- Existing database with the same name
+
+If conflicts are found, you'll be prompted to confirm before proceeding.
+</Warning>
+
+```bash
+[WARNING] Conflicts detected! The following already exist:
+  - Directory: ../myapp
+  - Database: myapp
+
+Do you want to proceed and overwrite existing files/database? (y/N):
+```
+
+## Testing the Application
+
+The template includes test setup:
+
+```bash
+# Run migrations
+rails db:migrate
+
+# Build Tailwind CSS
+rails tailwindcss:build
+
+# Start the server
+rails server -p 3000
+```
+
+## Directory Structure
+
+```
+myapp/
+├── app/
+│   ├── controllers/
+│   │   ├── concerns/
+│   │   │   └── authentication.rb
+│   │   ├── application_controller.rb
+│   │   ├── home_controller.rb
+│   │   ├── sessions_controller.rb
+│   │   ├── sign_ups_controller.rb
+│   │   ├── password_resets_controller.rb
+│   │   └── email_confirmations_controller.rb
+│   ├── models/
+│   │   ├── user.rb
+│   │   ├── session.rb
+│   │   └── current.rb
+│   ├── mailers/
+│   │   ├── application_mailer.rb
+│   │   ├── password_resets_mailer.rb
+│   │   └── email_confirmations_mailer.rb
+│   └── views/
+│       ├── layouts/
+│       ├── home/
+│       ├── sessions/
+│       ├── sign_ups/
+│       ├── password_resets/
+│       └── email_confirmations/
+├── config/
+│   ├── initializers/
+│   │   ├── action_mailer.rb
+│   │   └── cloudmailin.rb
+│   ├── routes.rb
+│   └── database.yml
+├── db/
+│   └── migrate/
+└── Procfile.dev
+```
+
+## Next Steps
+
+After creating your application:
+
+<CardGroup cols={2}>
+  <Card title="Customize the UI" icon="palette" href="/templates/features#modern-ui-ux">
+    Modify colors, fonts, and layout to match your brand
+  </Card>
+  <Card title="Add Features" icon="plus" href="/templates/features">
+    Extend with additional functionality
+  </Card>
+  <Card title="Deploy" icon="rocket">
+    Deploy to Heroku, Render, Fly.io, or Railway
+  </Card>
+  <Card title="Configure Email" icon="envelope">
+    Set up production email with CloudMailIn or your SMTP provider
+  </Card>
+</CardGroup>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Database connection errors">
+    Make sure PostgreSQL is running (if using PostgreSQL):
+    ```bash
+    # macOS with Homebrew
+    brew services start postgresql
+    
+    # Linux
+    sudo systemctl start postgresql
+    ```
+  </Accordion>
+  
+  <Accordion title="Tailwind CSS not compiling">
+    Rebuild Tailwind CSS:
+    ```bash
+    rails tailwindcss:build
+    ```
+  </Accordion>
+  
+  <Accordion title="Emails not sending in development">
+    Visit the Letter Opener Web interface:
+    ```
+    http://localhost:3000/letter_opener
+    ```
+  </Accordion>
+  
+  <Accordion title="Migration errors">
+    Reset the database:
+    ```bash
+    rails db:drop db:create db:migrate
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Support
+
+For more information, see:
+- [Template Features](/templates/features)
+- [Creating Templates](/templates/creating-templates)
+- [Contributing Guide](https://github.com/your-repo/CONTRIBUTING.md)

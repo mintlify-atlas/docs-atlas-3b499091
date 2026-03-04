@@ -1,97 +1,221 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: Templatizer Documentation
+description: A powerful Rails application template generator for creating modern Rails 8 applications with pre-configured authentication, modern UI, and best practices.
 ---
 
-## Setting up
+<div className="relative w-full bg-[#020627] dark:bg-[#020627] overflow-hidden py-20">
+  <div className="max-w-6xl mx-auto px-6 lg:px-8">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      <div className="space-y-6">
+        <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold text-white dark:text-white leading-tight">
+          Template all the things
+        </h1>
+        <p className="text-xl text-gray-300 dark:text-gray-300 max-w-2xl">
+          Scaffold production-ready Rails 8 applications in minutes with complete authentication, modern UI, and best practices built in.
+        </p>
+        <div className="flex flex-col sm:flex-row gap-4 flex-wrap">
+          <a
+            href="/quickstart"
+            className="inline-flex items-center justify-center px-6 py-3 rounded-md bg-[#238636] text-white font-semibold hover:bg-[#2ea043] transition-colors"
+          >
+            Get Started
+          </a>
+          <a
+            href="/templates/rails-modern"
+            className="inline-flex items-center justify-center px-6 py-3 rounded-md border border-white/30 bg-white/10 text-white font-semibold hover:bg-white/20 transition-colors"
+          >
+            View Templates
+          </a>
+        </div>
+      </div>
+      <div className="hidden lg:block">
+        <div className="rounded-xl bg-[rgba(48,54,79,1)] border border-[rgba(96,99,146,1)] p-6">
+          <div className="space-y-3">
+            <div className="flex items-center space-x-2">
+              <div className="w-3 h-3 rounded-full bg-[#529c3a]"></div>
+              <div className="text-sm text-gray-400">Ready to use</div>
+            </div>
+            <div className="text-white font-mono text-sm">
+              <div className="text-gray-400">$ ./templates/rails-modern/</div>
+              <div className="text-gray-400">create_rails_app.sh myapp</div>
+              <div className="mt-3 text-[#529c3a]">✓ Rails 8.1 app created</div>
+              <div className="text-[#529c3a]">✓ Authentication configured</div>
+              <div className="text-[#529c3a]">✓ Tailwind CSS ready</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
-Get your documentation site up and running in minutes.
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+    Quick start
+  </h2>
+  <p className="text-base text-gray-600 dark:text-gray-400 mb-8">
+    Get your Rails app running in four simple steps
+  </p>
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
+  <Steps>
+    <Step title="Clone the repository">
+      Clone the Templatizer repository to your local machine:
+      
+      ```bash
+      git clone https://github.com/discoposse/templatizer.git
+      cd templatizer
+      ```
+    </Step>
+    
+    <Step title="Run the template script">
+      Create a new Rails application using the rails-modern template:
+      
+      ```bash
+      chmod +x templates/rails-modern/create_rails_app.sh
+      ./templates/rails-modern/create_rails_app.sh myapp
+      ```
+      
+      <Tip>Use `./templates/rails-modern/create_rails_app.sh myapp sqlite` for SQLite instead of PostgreSQL</Tip>
+    </Step>
+    
+    <Step title="Navigate to your new app">
+      The app is created in the parent directory:
+      
+      ```bash
+      cd ../myapp
+      ```
+    </Step>
+    
+    <Step title="Start the development server">
+      Launch your new Rails application:
+      
+      ```bash
+      bin/dev
+      ```
+      
+      Visit `http://localhost:3000` to see your app running. Check sent emails at `http://localhost:3000/letter_opener`.
+    </Step>
+  </Steps>
+</div>
 
-## Make it yours
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+    Explore by topic
+  </h2>
+  <p className="text-base text-gray-600 dark:text-gray-400 mb-8">
+    Everything you need to build production-ready Rails applications
+  </p>
 
-Design a docs site that looks great and empowers your users.
+  <CardGroup cols={3}>
+    <Card title="Rails Modern Template" icon="rocket" href="/templates/rails-modern">
+      Complete Rails 8.1 template with authentication, Tailwind CSS, and Hotwire
+    </Card>
+    <Card title="Creating Apps" icon="terminal" href="/usage/creating-apps">
+      Learn how to create and configure new Rails applications
+    </Card>
+    <Card title="Database Options" icon="database" href="/usage/database-options">
+      Choose between PostgreSQL and SQLite for your application
+    </Card>
+    <Card title="Testing Scripts" icon="flask" href="/scripts/testing">
+      Comprehensive testing framework for validating templates
+    </Card>
+    <Card title="Debugging Tools" icon="bug" href="/scripts/debugging">
+      Debug and troubleshoot templates with built-in tools
+    </Card>
+    <Card title="Deployment" icon="cloud" href="/deployment/overview">
+      Deploy your Rails app to production with Kamal or other platforms
+    </Card>
+  </CardGroup>
+</div>
 
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
-  </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
-  </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
-  </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
-  </Card>
-</Columns>
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+    Key features
+  </h2>
+  <p className="text-base text-gray-600 dark:text-gray-400 mb-8">
+    Everything included out of the box
+  </p>
 
-## Create beautiful pages
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div className="rounded-xl bg-gray-50 dark:bg-[rgba(48,54,79,1)] border border-gray-200 dark:border-[rgba(96,99,146,1)] p-6">
+      <div className="flex items-start space-x-4">
+        <div className="flex-shrink-0">
+          <div className="w-10 h-10 rounded-lg bg-[#238636] flex items-center justify-center">
+            <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+        </div>
+        <div>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Complete Authentication</h3>
+          <p className="text-sm text-gray-600 dark:text-gray-400">User registration, login, password reset, email confirmation, and magic links built in</p>
+        </div>
+      </div>
+    </div>
 
-Everything you need to create world-class documentation.
+    <div className="rounded-xl bg-gray-50 dark:bg-[rgba(48,54,79,1)] border border-gray-200 dark:border-[rgba(96,99,146,1)] p-6">
+      <div className="flex items-start space-x-4">
+        <div className="flex-shrink-0">
+          <div className="w-10 h-10 rounded-lg bg-[#238636] flex items-center justify-center">
+            <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+            </svg>
+          </div>
+        </div>
+        <div>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Modern UI</h3>
+          <p className="text-sm text-gray-600 dark:text-gray-400">Tailwind CSS with responsive design, beautiful components, and Hotwire integration</p>
+        </div>
+      </div>
+    </div>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+    <div className="rounded-xl bg-gray-50 dark:bg-[rgba(48,54,79,1)] border border-gray-200 dark:border-[rgba(96,99,146,1)] p-6">
+      <div className="flex items-start space-x-4">
+        <div className="flex-shrink-0">
+          <div className="w-10 h-10 rounded-lg bg-[#238636] flex items-center justify-center">
+            <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+        </div>
+        <div>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Smart Conflict Detection</h3>
+          <p className="text-sm text-gray-600 dark:text-gray-400">Intelligent handling of existing directories and databases with user prompts</p>
+        </div>
+      </div>
+    </div>
 
-## Need inspiration?
+    <div className="rounded-xl bg-gray-50 dark:bg-[rgba(48,54,79,1)] border border-gray-200 dark:border-[rgba(96,99,146,1)] p-6">
+      <div className="flex items-start space-x-4">
+        <div className="flex-shrink-0">
+          <div className="w-10 h-10 rounded-lg bg-[#238636] flex items-center justify-center">
+            <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+          </div>
+        </div>
+        <div>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Testing Framework</h3>
+          <p className="text-sm text-gray-600 dark:text-gray-400">Comprehensive test suite and debugging tools for template development</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <div className="rounded-xl bg-gray-50 dark:bg-[rgba(48,54,79,1)] border border-gray-200 dark:border-[rgba(96,99,146,1)] p-8 text-center">
+    <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+      Ready to start building?
+    </h2>
+    <p className="text-base text-gray-600 dark:text-gray-400 mb-6 max-w-2xl mx-auto">
+      Create your first Rails application in minutes with all the features you need for production.
+    </p>
+    <a
+      href="/quickstart"
+      className="inline-flex items-center justify-center px-6 py-3 rounded-md bg-[#238636] text-white font-semibold hover:bg-[#2ea043] transition-colors"
+    >
+      Get Started Now
+    </a>
+  </div>
+</div>

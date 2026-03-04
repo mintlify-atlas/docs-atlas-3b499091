@@ -1,0 +1,404 @@
+---
+title: "Debugging Scripts"
+description: "Comprehensive debugging tools for troubleshooting Templatizer templates"
+---
+
+## Overview
+
+The `debug-template.sh` script provides detailed diagnostics to help troubleshoot template issues. It analyzes template structure, configuration, scripts, and system requirements.
+
+## Usage
+
+```bash
+./scripts/debug-template.sh <template_name> [debug_level]
+```
+
+### Parameters
+
+<ParamField path="template_name" type="string" required>
+  The name of the template to debug (e.g., `rails-modern`)
+</ParamField>
+
+<ParamField path="debug_level" type="enum" default="basic">
+  Debug analysis depth:
+  - `basic` - Quick structure and configuration analysis
+  - `detailed` - Includes syntax checking and best practices review
+  - `verbose` - Full content analysis with detailed metrics
+</ParamField>
+
+## Debug Levels
+
+<Tabs>
+  <Tab title="Basic">
+    ### Basic Analysis
+    
+    Quick overview of template health:
+    
+    ```bash
+    ./scripts/debug-template.sh rails-modern
+    # or
+    ./scripts/debug-template.sh rails-modern basic
+    ```
+    
+    **Includes:**
+    - Template structure analysis
+    - Configuration details
+    - Script analysis
+    - System requirements check
+    - General recommendations
+  </Tab>
+  
+  <Tab title="Detailed">
+    ### Detailed Analysis
+    
+    In-depth analysis with syntax checking:
+    
+    ```bash
+    ./scripts/debug-template.sh rails-modern detailed
+    ```
+    
+    **Includes all basic checks plus:**
+    - Shell script syntax validation
+    - Best practices review
+    - Error handling verification
+  </Tab>
+  
+  <Tab title="Verbose">
+    ### Verbose Analysis
+    
+    Comprehensive analysis with full content review:
+    
+    ```bash
+    ./scripts/debug-template.sh rails-modern verbose
+    ```
+    
+    **Includes all detailed checks plus:**
+    - Function count analysis
+    - Command usage statistics
+    - Hardcoded value detection
+    - Potential issue identification
+  </Tab>
+</Tabs>
+
+## Analysis Sections
+
+### 1. Template Structure Analysis
+
+Examines the template directory structure and required files.
+
+<CodeGroup>
+```bash Output
+🔍 Debugging Template: rails-modern
+================================================
+📁 Template Structure Analysis
+----------------------------------------
+[DEBUG] Template directory: templates/rails-modern
+[DEBUG] Contents:
+  drwxr-xr-x   user group  4096 Jan 15 10:30 .
+  -rw-r--r--   user group  2048 Jan 15 10:30 template.json
+  -rwxr-xr-x   user group 15360 Jan 15 10:30 create_rails_app.sh
+  
+[DEBUG] Required files check:
+[SUCCESS] ✅ template.json exists
+[SUCCESS] ✅ create_rails_app.sh exists
+```
+</CodeGroup>
+
+<Note>
+  Missing required files will show as ❌ errors, indicating the template is incomplete.
+</Note>
+
+### 2. Template Configuration Analysis
+
+Parses and validates the `template.json` configuration.
+
+<CodeGroup>
+```bash Configuration Details
+⚙️  Template Configuration Analysis
+----------------------------------------
+[DEBUG] Configuration details:
+  Name: Rails Modern
+  Description: Modern Rails 8 Application
+  Framework: rails
+  Version: 8.1
+  
+[DEBUG] Dependencies:
+  ruby: >= 3.1.0
+  rails: >= 8.1.0
+  postgresql: >= 14
+  node: >= 18
+  
+[DEBUG] Features:
+  - authentication
+  - tailwind-css
+  - hotwire
+  - email-confirmation
+  - password-reset
+  
+[DEBUG] Validation checks:
+  - database_connection
+  - migration_success
+  - tailwind_compilation
+  - authentication_models
+  - routes_configuration
+```
+</CodeGroup>
+
+### 3. Script Analysis
+
+Analyzes the creation script for common issues and best practices.
+
+<CodeGroup>
+```bash Script Checks
+🔧 Script Analysis
+----------------------------------------
+[DEBUG] Script analysis:
+  Size: 15360 bytes
+  Lines: 456
+  Executable: Yes
+  
+[DEBUG] Common issues check:
+[SUCCESS] ✅ Uses parent directory (../) correctly
+[SUCCESS] ✅ Has database reset logic
+[SUCCESS] ✅ Has conflict detection
+[SUCCESS] ✅ Handles migrations
+[SUCCESS] ✅ Has Tailwind CSS setup
+```
+</CodeGroup>
+
+<Warning>
+  Scripts without proper database handling or conflict detection will show ⚠️ warnings.
+</Warning>
+
+### 4. System Requirements Check
+
+Verifies all required tools are installed and accessible.
+
+<CodeGroup>
+```bash System Info
+🖥️  System Requirements Check
+----------------------------------------
+[DEBUG] System information:
+  OS: Darwin
+  Architecture: arm64
+  Shell: /bin/bash
+  
+[DEBUG] Required tools check:
+[SUCCESS] ✅ Ruby: ruby 3.4.8
+[SUCCESS] ✅ Rails: Rails 8.1.0
+[SUCCESS] ✅ PostgreSQL: psql 14.5
+[SUCCESS] ✅ Node.js: v18.16.0
+[SUCCESS] ✅ jq: jq-1.6
+```
+
+```bash Missing Tools
+[DEBUG] Required tools check:
+[SUCCESS] ✅ Ruby: ruby 3.4.8
+[ERROR] ❌ Rails not found
+[ERROR] ❌ PostgreSQL not found
+[SUCCESS] ✅ Node.js: v18.16.0
+[SUCCESS] ✅ jq: jq-1.6
+```
+</CodeGroup>
+
+### 5. Detailed Analysis (detailed/verbose)
+
+Available when using `detailed` or `verbose` debug levels.
+
+<CodeGroup>
+```bash Syntax Check
+🔍 Detailed Analysis
+----------------------------------------
+[DEBUG] Script syntax check:
+[SUCCESS] ✅ Script syntax is valid
+
+[DEBUG] Shell script best practices:
+[SUCCESS] ✅ Uses 'set -e' for error handling
+[SUCCESS] ✅ Has error handling
+```
+
+```bash Syntax Error
+[DEBUG] Script syntax check:
+[ERROR] ❌ Script has syntax errors
+script.sh: line 42: syntax error near unexpected token `fi'
+```
+</CodeGroup>
+
+### 6. Verbose Analysis (verbose only)
+
+Deep dive into script content and potential issues.
+
+<CodeGroup>
+```bash Content Analysis
+🔬 Verbose Analysis
+----------------------------------------
+[DEBUG] Full script content analysis:
+  Functions defined: 12
+  Print statements: 45
+  Rails commands: 23
+  Database commands: 8
+  
+[DEBUG] Potential issues:
+[WARNING] ⚠️  Contains hardcoded localhost:3000
+```
+</CodeGroup>
+
+### 7. Recommendations
+
+Provides actionable recommendations based on the analysis.
+
+<CodeGroup>
+```bash Recommendations
+💡 Recommendations
+----------------------------------------
+[DEBUG] Based on the analysis, here are some recommendations:
+[SUCCESS] ✅ Has database connection validation
+[SUCCESS] ✅ Has migration validation
+
+[DEBUG] General recommendations:
+[WARNING] 💡 Ensure all dependencies are documented
+[WARNING] 💡 Add comprehensive error handling
+[WARNING] 💡 Include rollback procedures for failed installations
+[WARNING] 💡 Test on multiple environments
+```
+</CodeGroup>
+
+## Common Debug Scenarios
+
+<AccordionGroup>
+  <Accordion title="Template Not Found">
+    **Error:** `Template 'xyz' not found`
+    
+    **Solution:**
+    - Verify the template name matches the directory name
+    - Check that the template exists in `templates/` directory
+    - List available templates:
+      ```bash
+      ls templates/
+      ```
+  </Accordion>
+  
+  <Accordion title="Missing Configuration">
+    **Error:** `Cannot analyze configuration - template.json missing`
+    
+    **Solution:**
+    - Ensure `template.json` exists in the template directory
+    - Validate JSON syntax:
+      ```bash
+      jq empty templates/template-name/template.json
+      ```
+  </Accordion>
+  
+  <Accordion title="Script Syntax Errors">
+    **Error:** `Script has syntax errors`
+    
+    **Solution:**
+    - Check the error message for line number
+    - Common issues:
+      - Missing quotes
+      - Unclosed if/for/while statements
+      - Invalid variable references
+    - Test syntax:
+      ```bash
+      bash -n templates/template-name/create_rails_app.sh
+      ```
+  </Accordion>
+  
+  <Accordion title="Missing Dependencies">
+    **Error:** `❌ Rails not found`
+    
+    **Solution:**
+    - Install missing dependencies
+    - macOS: `brew install ruby postgresql node`
+    - Ubuntu: `sudo apt-get install ruby postgresql nodejs`
+    - Verify installation: `which rails`
+  </Accordion>
+</AccordionGroup>
+
+## Debug Output Colors
+
+The debug script uses color-coded output for easy identification:
+
+<CardGroup cols={3}>
+  <Card title="INFO" icon="circle-info">
+    Blue `[INFO]` - General information
+  </Card>
+  
+  <Card title="SUCCESS" icon="circle-check">
+    Green `[SUCCESS]` - Successful checks
+  </Card>
+  
+  <Card title="WARNING" icon="triangle-exclamation">
+    Yellow `[WARNING]` - Warnings and recommendations
+  </Card>
+  
+  <Card title="ERROR" icon="circle-exclamation">
+    Red `[ERROR]` - Errors and failures
+  </Card>
+  
+  <Card title="DEBUG" icon="bug">
+    Purple `[DEBUG]` - Debug information
+  </Card>
+  
+  <Card title="SECTION" icon="bars">
+    Cyan `[SECTION]` - Section headers
+  </Card>
+</CardGroup>
+
+## Best Practices
+
+<Steps>
+  <Step title="Start with Basic">
+    Begin with basic analysis to get a quick overview:
+    ```bash
+    ./scripts/debug-template.sh template-name
+    ```
+  </Step>
+  
+  <Step title="Use Detailed for Issues">
+    If basic analysis reveals issues, run detailed analysis:
+    ```bash
+    ./scripts/debug-template.sh template-name detailed
+    ```
+  </Step>
+  
+  <Step title="Verbose for Deep Debugging">
+    Use verbose only when you need comprehensive information:
+    ```bash
+    ./scripts/debug-template.sh template-name verbose
+    ```
+  </Step>
+  
+  <Step title="Fix and Re-test">
+    After fixing issues, run tests to verify:
+    ```bash
+    ./scripts/test-template.sh template-name
+    ```
+  </Step>
+</Steps>
+
+<Tip>
+  Combine debugging with testing for a complete validation workflow:
+  ```bash
+  # Debug the template
+  ./scripts/debug-template.sh rails-modern detailed
+  
+  # Fix any issues found
+  # ...
+  
+  # Test the template
+  ./scripts/test-template.sh rails-modern
+  ```
+</Tip>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Testing" icon="vial" href="/scripts/testing">
+    Run comprehensive tests to validate template functionality.
+  </Card>
+  
+  <Card title="Documentation" icon="book" href="/scripts/documentation">
+    Generate documentation for your debugged templates.
+  </Card>
+</CardGroup>

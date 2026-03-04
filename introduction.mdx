@@ -1,0 +1,149 @@
+---
+title: Introduction
+description: A powerful Rails application template generator for creating modern Rails 8 applications with pre-configured authentication, modern UI, and best practices
+---
+
+# Welcome to Templatizer
+
+Templatizer is a powerful Rails application template generator that allows you to quickly scaffold production-ready Rails applications with everything you need to get started. Go from zero to a running app in minutes.
+
+## What is Templatizer?
+
+Templatizer creates new Rails applications in the parent directory (`../`) so that:
+- The templatizer itself can be version controlled independently
+- Each new app gets its own separate directory and git repository
+- You can easily organize multiple projects while keeping templatizer as a standalone tool
+
+<Note>
+  The template is **fully working** and has been thoroughly tested and debugged. All major issues have been resolved.
+</Note>
+
+## Key Features
+
+<CardGroup cols={2}>
+  <Card title="Rails 8.1 Template" icon="rocket">
+    Modern Rails application with the latest features and best practices
+  </Card>
+  <Card title="Complete Authentication" icon="lock">
+    User registration, login, password reset, email confirmation, and magic links
+  </Card>
+  <Card title="Modern UI" icon="palette">
+    Tailwind CSS with responsive design and beautiful components
+  </Card>
+  <Card title="Hotwire Integration" icon="bolt">
+    Turbo and Stimulus for modern JavaScript interactions
+  </Card>
+  <Card title="Smart Conflict Detection" icon="shield-check">
+    Handles existing directories and databases intelligently
+  </Card>
+  <Card title="Comprehensive Testing" icon="flask">
+    Built-in testing framework for templates
+  </Card>
+</CardGroup>
+
+## What Gets Created
+
+### Core Authentication Features
+- User authentication (sign up, sign in, sign out)
+- Password reset with secure email tokens
+- Email confirmation system
+- Magic link authentication
+- Session management with 30-day expiration
+- Admin role management
+- Secure cookie-based sessions
+
+### Modern UI Components
+- Modern landing page with hero section
+- Responsive navigation with user menu
+- Beautiful form styling with Tailwind CSS
+- Consistent login/signup page styling
+- Flash message system
+- Error handling and validation displays
+
+### JavaScript Features
+- Stimulus controllers for interactivity
+- Turbo for seamless page transitions
+- Form handling with validation
+- Modern browser requirements
+
+### Database Schema
+- Users table with secure authentication
+- Sessions table for session management
+- Email confirmation support
+- Admin role support
+
+## Technology Stack
+
+<Steps>
+  <Step title="Rails 8.1+">
+    Latest Rails framework with all modern features
+  </Step>
+  <Step title="PostgreSQL or SQLite">
+    PostgreSQL by default, SQLite optional - choose when creating the app
+  </Step>
+  <Step title="Tailwind CSS">
+    Utility-first CSS framework for rapid UI development
+  </Step>
+  <Step title="Hotwire">
+    Turbo and Stimulus for modern JavaScript interactions without heavy build tools
+  </Step>
+  <Step title="bcrypt">
+    Secure password hashing and authentication
+  </Step>
+</Steps>
+
+## Security Features
+
+Templatizer includes comprehensive security measures:
+
+- Secure password hashing with bcrypt
+- CSRF protection enabled
+- Secure session management with signed cookies
+- Password reset with signed tokens (20-minute expiration)
+- Email confirmation with signed tokens (2-day expiration)
+- Magic links with signed tokens (5-minute expiration)
+- Modern browser requirements
+- SQL injection protection
+- XSS protection
+- Secure cookie settings (httponly, same_site: lax)
+
+## Dependencies
+
+### System Requirements
+- Ruby 3.1+ (tested with 3.4.8)
+- Rails 8.1+
+- PostgreSQL 14+ (default) or SQLite 3
+- Node.js 18+ (for Tailwind CSS)
+- Git
+
+### Included Gems
+- `rails` - Rails framework (8.1+)
+- `pg` - PostgreSQL adapter
+- `bcrypt` - Password hashing
+- `tailwindcss-rails` - Tailwind CSS integration
+- `turbo-rails` - Hotwire Turbo
+- `stimulus-rails` - Hotwire Stimulus
+- `importmap-rails` - JavaScript import maps
+- `solid_cache` - Database-backed cache
+- `solid_queue` - Database-backed job queue
+- `solid_cable` - Database-backed Action Cable
+- `letter_opener` - Development email preview
+- `letter_opener_web` - Web interface for email preview
+- `kaminari` - Pagination
+
+## Browser Support
+
+- Modern browsers only (Chrome 90+, Firefox 88+, Safari 14+)
+- Progressive Web App capabilities
+- Responsive design for all screen sizes
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="play" href="/quickstart">
+    Get your Rails app running in minutes
+  </Card>
+  <Card title="Installation" icon="download" href="/installation">
+    Detailed installation and setup guide
+  </Card>
+</CardGroup>

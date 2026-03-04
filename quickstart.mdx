@@ -1,80 +1,260 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quickstart
+description: Get your modern Rails app up and running in minutes
 ---
 
-## Get started in three steps
+# Quick Start Guide
 
-Get your documentation site running locally and make your first customization.
+Get your modern Rails application up and running in just a few minutes with Templatizer.
 
-### Step 1: Set up your local environment
+## One-Command Setup
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
+From the **templatizer** repository, run the template creation script:
+
+<Steps>
+  <Step title="Navigate to templatizer directory">
+    ```bash
+    cd templatizer
+    ```
+  </Step>
+  
+  <Step title="Make the script executable">
+    ```bash
+    chmod +x templates/rails-modern/create_rails_app.sh
+    ```
+  </Step>
+  
+  <Step title="Create your Rails app">
+    <Tabs>
+      <Tab title="PostgreSQL (default)">
+        ```bash
+        ./templates/rails-modern/create_rails_app.sh MyApp
+        ```
+      </Tab>
+      <Tab title="SQLite">
+        ```bash
+        ./templates/rails-modern/create_rails_app.sh MyApp sqlite
+        ```
+      </Tab>
+    </Tabs>
     
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
+    <Note>
+      The app is created in the parent directory (`../myapp`) to keep templatizer independent.
+    </Note>
+  </Step>
+  
+  <Step title="Navigate to your new app">
+    ```bash
+    cd ../myapp
+    ```
+  </Step>
+  
+  <Step title="Start the development server">
+    ```bash
+    bin/dev
+    ```
     
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+    This starts both the Rails server and Tailwind CSS watcher.
+  </Step>
+</Steps>
 
-### Step 2: Deploy your changes
+## Visit Your Application
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
-
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
-
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
-
-## Next steps
-
-Now that you have your docs running, explore these key features:
+Once the server is running, open your browser:
 
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Main Application" icon="browser">
+    http://localhost:3000
+  </Card>
+  <Card title="Email Viewer" icon="envelope">
+    http://localhost:3000/letter_opener
+  </Card>
 </CardGroup>
 
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>
+<Tip>
+  In development, all sent emails (password resets, confirmations, etc.) appear in Letter Opener Web for easy testing.
+</Tip>
+
+## Verified Working Features
+
+All features have been tested and are working correctly:
+
+<AccordionGroup>
+  <Accordion title="Authentication System" icon="lock">
+    - User sign up with email and password
+    - Secure sign in and sign out
+    - Session management with 30-day expiration
+    - Password reset with email tokens
+    - Email confirmation system
+    - Magic link authentication
+    - Admin role support
+  </Accordion>
+  
+  <Accordion title="Modern UI" icon="palette">
+    - Responsive Tailwind CSS design
+    - Beautiful landing page with hero section
+    - Navigation with user menu
+    - Form styling with validation messages
+    - Flash message system
+    - Mobile-first approach
+  </Accordion>
+  
+  <Accordion title="Database" icon="database">
+    - Smart conflict detection
+    - Automatic migration handling
+    - Secure data storage with indexes
+    - PostgreSQL (default) or SQLite support
+  </Accordion>
+  
+  <Accordion title="JavaScript" icon="code">
+    - Turbo for fast navigation
+    - Stimulus for interactivity
+    - No build step required
+    - Progressive enhancement
+  </Accordion>
+</AccordionGroup>
+
+## What You Get
+
+### Complete Authentication System
+```ruby
+# app/controllers/concerns/authentication.rb
+module Authentication
+  extend ActiveSupport::Concern
+
+  included do
+    before_action :authenticate_user!
+    helper_method :current_user, :user_signed_in?
+  end
+
+  private
+
+  def authenticate_user!
+    redirect_to sign_in_path, alert: "Please sign in" unless user_signed_in?
+  end
+
+  def current_user
+    Current.user ||= authenticate_user_from_session
+  end
+
+  def user_signed_in?
+    current_user.present?
+  end
+end
+```
+
+### Modern UI with Tailwind CSS
+The template includes a beautiful landing page with:
+- Hero section with call-to-action
+- Responsive navigation
+- Professional styling
+- Mobile-optimized design
+
+### Hotwire Integration
+```html
+<!-- Turbo for seamless navigation -->
+<%= turbo_frame_tag "modal" do %>
+  <!-- Content loads without full page refresh -->
+<% end %>
+```
+
+### Database Configuration
+<Tabs>
+  <Tab title="PostgreSQL">
+    ```yaml
+    # config/database.yml
+    default: &default
+      adapter: postgresql
+      encoding: unicode
+      pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+
+    development:
+      <<: *default
+      database: myapp_development
+    ```
+  </Tab>
+  <Tab title="SQLite">
+    ```yaml
+    # config/database.yml
+    default: &default
+      adapter: sqlite3
+      pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+
+    development:
+      <<: *default
+      database: storage/development.sqlite3
+    ```
+  </Tab>
+</Tabs>
+
+## Next Steps
+
+<Steps>
+  <Step title="Explore Your App">
+    Visit http://localhost:3000 and try signing up as a new user.
+  </Step>
+  
+  <Step title="Customize Branding">
+    - Update app name in `config/application.rb`
+    - Modify colors in `config/tailwind.config.js`
+    - Replace logo in views
+    - Update landing page content
+  </Step>
+  
+  <Step title="Add Your Features">
+    - Create new models: `rails generate model Post title:string`
+    - Add controllers: `rails generate controller Posts`
+    - Define routes in `config/routes.rb`
+    - Build views in `app/views/`
+  </Step>
+  
+  <Step title="Set Up Version Control">
+    ```bash
+    git init
+    git add .
+    git commit -m "Initial commit from Templatizer"
+    ```
+  </Step>
+</Steps>
+
+## Testing Templates
+
+Templatizer includes a comprehensive testing framework:
+
+```bash
+# Test a specific template
+./scripts/test-template.sh rails-modern
+
+# Run all tests
+./scripts/run-tests.sh
+
+# Debug a template with detailed output
+./scripts/debug-template.sh rails-modern detailed
+```
+
+## Requirements
+
+<Warning>
+  Ensure you have all required dependencies installed before creating your app.
+</Warning>
+
+- Ruby 3.1+
+- Rails 8.0+
+- PostgreSQL (default) or SQLite
+- Node.js 18+
+- Git
+
+## Need Help?
+
+<CardGroup cols={2}>
+  <Card title="Installation Guide" icon="book" href="/installation">
+    Detailed setup instructions and troubleshooting
+  </Card>
+  <Card title="Features Documentation" icon="list">
+    Complete feature list and documentation
+  </Card>
+</CardGroup>
+
+<Tip>
+  Check the [Installation](/installation) guide for detailed troubleshooting and configuration options.
+</Tip>

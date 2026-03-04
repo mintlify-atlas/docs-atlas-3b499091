@@ -1,0 +1,484 @@
+---
+title: Template Features
+description: Comprehensive overview of features included in the Rails Modern template
+---
+
+# Template Features
+
+The Rails Modern template includes a comprehensive set of features for building production-ready applications. This guide details all the features and how to use them.
+
+## Authentication System
+
+A complete, production-ready authentication system built from scratch.
+
+### User Management
+
+<ParamField path="User Registration" type="feature">
+  Secure sign-up with email and password validation:
+  - Email validation with unique constraint
+  - Password hashing with bcrypt
+  - Minimum 8 character requirement
+  - Email normalization (strip and downcase)
+</ParamField>
+
+<ParamField path="User Login" type="feature">
+  Session-based authentication:
+  - Email and password verification
+  - Email confirmation requirement
+  - Secure session creation
+  - Multi-device support
+</ParamField>
+
+<ParamField path="Password Security" type="feature">
+  Industry-standard password protection:
+  - Bcrypt hashing with automatic salt
+  - Minimum 8 characters enforced
+  - Password confirmation on registration
+  - Secure password reset flow
+</ParamField>
+
+### Session Management
+
+The template includes robust session management:
+
+```ruby
+class Session < ApplicationRecord
+  belongs_to :user
+
+  def expired?
+    created_at < 30.days.ago
+  end
+end
+```
+
+<CardGroup cols={2}>
+  <Card title="Secure Sessions" icon="shield">
+    Database-backed session storage with HttpOnly cookies
+  </Card>
+  <Card title="Session Expiration" icon="clock">
+    Automatic cleanup of sessions older than 30 days
+  </Card>
+  <Card title="Multi-Device" icon="devices">
+    Support for multiple active sessions per user
+  </Card>
+  <Card title="Security Headers" icon="lock">
+    SameSite protection and secure cookie flags
+  </Card>
+</CardGroup>
+
+### Admin Features
+
+<Tip>
+The template includes role-based access control with admin support:
+
+```ruby
+class ApplicationController < ActionController::Base
+  include Authentication
+  
+  # Protect admin routes
+  require_admin_access only: [:admin_dashboard]
+end
+```
+</Tip>
+
+**Admin capabilities:**
+- Role-based access with `admin` boolean field
+- Secure admin-only routes and actions
+- Admin protection with automatic redirects
+- User management permissions
+
+## Modern UI/UX
+
+### Design System
+
+The template uses Tailwind CSS for a modern, responsive design:
+
+<CodeGroup>
+```html Navigation
+<nav class="bg-white shadow-sm border-b">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between h-16">
+      <!-- Logo and navigation -->
+    </div>
+  </div>
+</nav>
+```
+
+```html Forms
+<div class="appearance-none block w-full px-3 py-2 
+            border border-gray-300 rounded-md 
+            placeholder-gray-400 
+            focus:outline-none 
+            focus:ring-gray-900 
+            focus:border-gray-900 
+            sm:text-sm">
+```
+
+```html Buttons
+<button class="bg-gradient-to-r from-gray-800 to-black 
+               hover:from-gray-900 hover:to-black 
+               text-white px-4 py-2 rounded-md 
+               transition-colors">
+```
+</CodeGroup>
+
+<Note>
+The design uses a black and gray gradient theme that can be easily customized by modifying Tailwind CSS classes.
+</Note>
+
+### Components
+
+Pre-built UI components included:
+
+| Component | Description | File Location |
+|-----------|-------------|---------------|
+| **Navigation** | Responsive header with user menu | `app/views/layouts/application.html.erb` |
+| **Forms** | Accessible form inputs with validation | `app/views/sessions/new.html.erb` |
+| **Buttons** | Consistent styling with hover states | Throughout views |
+| **Cards** | Clean card layouts for content | `app/views/home/index.html.erb` |
+| **Alerts** | Flash message system with colors | `app/views/layouts/application.html.erb` |
+
+### Interactive Elements
+
+Enhanced user experience features:
+
+- **Hover Effects**: Smooth CSS transitions on all interactive elements
+- **Focus States**: Keyboard navigation with visible focus rings
+- **Loading States**: Visual feedback during form submissions
+- **Error Handling**: User-friendly error messages with styling
+
+## JavaScript Features
+
+### Hotwire Integration
+
+The template includes modern JavaScript with no build step required:
+
+<Steps>
+  <Step title="Turbo">
+    Seamless page transitions without full page reloads
+    ```ruby
+    # Automatically included in Rails 8
+    <%= javascript_importmap_tags %>
+    ```
+  </Step>
+  
+  <Step title="Stimulus">
+    Modest JavaScript framework for sprinkles of interactivity
+    ```javascript
+    // Add custom controllers in app/javascript/controllers
+    import { Application } from "@hotwired/stimulus"
+    ```
+  </Step>
+  
+  <Step title="Importmap">
+    Modern JavaScript module system without bundling
+    ```ruby
+    # config/importmap.rb
+    pin "@hotwired/turbo-rails"
+    pin "@hotwired/stimulus"
+    ```
+  </Step>
+</Steps>
+
+<Warning>
+The template uses importmaps instead of a JavaScript bundler. This means no npm build step is required, but you're limited to ES modules.
+</Warning>
+
+## Database Features
+
+### Database Options
+
+Flexible database configuration:
+
+<Tabs>
+  <Tab title="PostgreSQL (Recommended)">
+    **Production-ready relational database**
+    
+    ```bash
+    ./create_rails_app.sh MyApp postgresql
+    # or simply:
+    ./create_rails_app.sh MyApp
+    ```
+    
+    Features:
+    - Full Rails migration support
+    - Advanced indexing capabilities
+    - JSON/JSONB column support
+    - Full-text search
+    - Scalable for production
+  </Tab>
+  
+  <Tab title="SQLite">
+    **Simple file-based database**
+    
+    ```bash
+    ./create_rails_app.sh MyApp sqlite
+    ```
+    
+    Features:
+    - No server setup required
+    - File-based storage
+    - Perfect for prototyping
+    - Easy to deploy
+  </Tab>
+</Tabs>
+
+### Database Integration
+
+The template creates optimized database schema:
+
+```ruby
+class CreateUsers < ActiveRecord::Migration[8.0]
+  def change
+    create_table :users do |t|
+      t.string :first_name
+      t.string :last_name
+      t.string :email_address, null: false
+      t.string :password_digest, null: false
+      t.boolean :admin, default: false
+      t.string :unconfirmed_email
+      t.datetime :email_confirmed_at
+      t.timestamps
+    end
+    
+    add_index :users, :email_address, unique: true
+    add_index :users, :admin
+  end
+end
+```
+
+**Includes:**
+- Version-controlled migrations
+- Optimized indexes for performance
+- Foreign key constraints for data integrity
+- Proper null constraints
+
+## Security Features
+
+### Authentication Security
+
+<CardGroup cols={2}>
+  <Card title="Password Hashing" icon="key">
+    Bcrypt with automatic salt generation
+  </Card>
+  <Card title="Session Security" icon="shield-check">
+    HttpOnly cookies with SameSite protection
+  </Card>
+  <Card title="CSRF Protection" icon="shield-halved">
+    Rails built-in CSRF tokens on all forms
+  </Card>
+  <Card title="XSS Protection" icon="code">
+    Automatic HTML escaping in views
+  </Card>
+</CardGroup>
+
+### Data Protection
+
+The template implements multiple layers of security:
+
+```ruby
+# Input validation
+validates :email_address, presence: true, uniqueness: true,
+          format: { with: URI::MailTo::EMAIL_REGEXP }
+
+# SQL injection prevention (automatic with ActiveRecord)
+User.find_by(email_address: params[:email])
+
+# Output encoding (automatic in ERB)
+<%= @user.email_address %>
+```
+
+### Headers and Policies
+
+```ruby
+# Rails 8 modern browser requirements
+allow_browser versions: :modern
+
+# Security headers automatically included:
+# - Content Security Policy
+# - X-Frame-Options
+# - X-Content-Type-Options
+```
+
+## Progressive Web App
+
+PWA-ready configuration for installable apps:
+
+```html
+<!-- Web App Manifest -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="Rails App">
+<meta name="theme-color" content="#000000">
+```
+
+**Features:**
+- Web app manifest for installation
+- Service worker ready
+- Multiple icon sizes supported
+- Native app experience
+
+## Performance Features
+
+### Caching
+
+The template is configured for optimal performance:
+
+<AccordionGroup>
+  <Accordion title="Solid Cache">
+    Database-backed caching for distributed systems:
+    ```ruby
+    # Included in Rails 8 by default
+    config.cache_store = :solid_cache_store
+    ```
+  </Accordion>
+  
+  <Accordion title="HTTP Caching">
+    Browser cache headers for static assets:
+    ```ruby
+    # Automatic with Propshaft
+    config.assets.digest = true
+    ```
+  </Accordion>
+  
+  <Accordion title="Query Optimization">
+    Proper eager loading to prevent N+1 queries:
+    ```ruby
+    # Use includes for associations
+    @sessions = current_user.sessions.includes(:user)
+    ```
+  </Accordion>
+</AccordionGroup>
+
+### Asset Pipeline
+
+Modern asset handling with Propshaft:
+
+- **CSS Optimization**: Tailwind CSS compilation and purging
+- **JavaScript Modules**: ES6 module support via importmap
+- **Image Optimization**: Responsive image handling
+- **Fingerprinting**: Cache-busting with digest hashes
+
+## Email System
+
+### Mailer Configuration
+
+<CodeGroup>
+```ruby Development
+# config/initializers/action_mailer.rb
+if Rails.env.development?
+  Rails.application.config.action_mailer.delivery_method = :letter_opener_web
+  Rails.application.config.action_mailer.default_url_options = {
+    host: "localhost", 
+    port: 3000
+  }
+end
+```
+
+```ruby Production
+# config/initializers/cloudmailin.rb
+if ENV['CLOUDMAILIN_SMTP_URL'].present?
+  smtp_url = URI.parse(ENV['CLOUDMAILIN_SMTP_URL'])
+  
+  ActionMailer::Base.smtp_settings = {
+    address: smtp_url.host,
+    port: smtp_url.port || 587,
+    user_name: smtp_url.user,
+    password: smtp_url.password,
+    authentication: :plain,
+    enable_starttls_auto: true
+  }
+end
+```
+</CodeGroup>
+
+### Email Templates
+
+Beautiful HTML email templates:
+
+- **Password Reset**: Token-based password reset with expiration
+- **Email Confirmation**: Account verification emails
+- **Responsive Design**: Mobile-friendly email layouts
+- **Branded Styling**: Matches your application theme
+
+## Development Tools
+
+### Code Quality Tools
+
+Ready for linting and security scanning:
+
+```bash
+# Add to your Gemfile for code quality:
+gem 'rubocop-rails', require: false
+gem 'brakeman', require: false
+```
+
+### Development Server
+
+```ruby
+# Procfile.dev
+web: bin/rails server -p 3000
+css: bin/rails tailwindcss:watch
+```
+
+**Features:**
+- Hot reloading for Ruby code
+- CSS watching with Tailwind
+- Development error pages
+- Rails console access
+
+## Deployment Ready
+
+The template is configured for production deployment:
+
+<Tip>
+**Environment Configuration Required:**
+- `RAILS_MASTER_KEY`: For encrypted credentials
+- `DATABASE_URL`: Production database connection
+- `MAILER_HOST`: Your production domain
+- `CLOUDMAILIN_SMTP_URL`: Optional for email (or configure your SMTP)
+</Tip>
+
+### Deployment Options
+
+Compatible with all major platforms:
+
+- **Heroku**: Push to deploy with automatic detection
+- **Render**: Native Rails support
+- **Fly.io**: Docker-based deployment
+- **Railway**: One-click deployment
+- **Kamal**: VPS deployment with Docker (optional add-on)
+
+## Testing Support
+
+Built-in test framework ready for extension:
+
+```ruby
+# Test gems included
+group :test do
+  gem "capybara"
+  gem "selenium-webdriver"
+end
+```
+
+**Test Types Supported:**
+- **Model Tests**: Unit testing for models
+- **Controller Tests**: Request/response testing
+- **System Tests**: End-to-end browser testing
+- **Integration Tests**: Multi-controller workflows
+
+## Summary
+
+The Rails Modern template provides:
+
+<Check>Complete authentication system with email verification</Check>
+<Check>Modern, responsive UI with Tailwind CSS</Check>
+<Check>Hotwire for interactive features without build steps</Check>
+<Check>Flexible database support (PostgreSQL or SQLite)</Check>
+<Check>Production-ready security features</Check>
+<Check>Email system with development and production configuration</Check>
+<Check>PWA-ready for installable applications</Check>
+<Check>Performance optimization out of the box</Check>
+<Check>Deployment-ready configuration</Check>
+
+For implementation details, see [Rails Modern Template](/templates/rails-modern).

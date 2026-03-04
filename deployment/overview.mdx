@@ -1,0 +1,134 @@
+---
+title: Deployment Overview
+description: Learn about deploying your Templatizer-generated Rails application to production
+---
+
+Templatizer-generated applications are ready for development and can be deployed to any platform. The template does **not** include deployment configuration by default, giving you the flexibility to choose the deployment strategy that best fits your needs.
+
+## Default: Ready for Any Platform
+
+Your generated Rails application is a standard Rails 8 app that can be deployed to:
+
+- **Kamal** (optional add-on for VPS deployment with Docker)
+- **Heroku**
+- **Render**
+- **Fly.io**
+- **Railway**
+- **Any VPS** or cloud platform
+
+The template doesn't lock you into any specific deployment method—it prepares a standard Rails app that works anywhere.
+
+## Deployment Options
+
+<CardGroup cols={2}>
+  <Card title="Kamal Deployment" icon="docker" href="/deployment/kamal">
+    Deploy to your own VPS with Docker. Full control over server and stack.
+  </Card>
+  <Card title="Other Platforms" icon="cloud" href="/deployment/other-platforms">
+    Deploy to Heroku, Render, Fly.io, Railway, or other hosting platforms.
+  </Card>
+</CardGroup>
+
+## What You Need to Deploy
+
+Regardless of your deployment platform, you'll need to configure:
+
+### Environment Variables
+
+<ResponseField name="RAILS_ENV" type="string" required>
+  Set to `production` for production deployments
+</ResponseField>
+
+<ResponseField name="RAILS_MASTER_KEY" type="string" required>
+  Found in `config/master.key`. Keep this secret and never commit it to git.
+</ResponseField>
+
+<ResponseField name="SECRET_KEY_BASE" type="string" required>
+  Rails usually derives this from the master key automatically
+</ResponseField>
+
+<ResponseField name="DATABASE_URL" type="string" required>
+  Database connection URL (PostgreSQL or SQLite depending on your setup)
+</ResponseField>
+
+<ResponseField name="MAILER_HOST" type="string" required>
+  Host for email links (e.g., `yourapp.com`)
+</ResponseField>
+
+### Database Configuration
+
+Your application supports both PostgreSQL and SQLite:
+
+- **PostgreSQL** (default): Recommended for production, requires a PostgreSQL server or service
+- **SQLite**: Can work in production with proper volume configuration, but ensure only one process writes to it
+
+### SSL/HTTPS
+
+Always use HTTPS in production:
+- Use your platform's built-in SSL support
+- Or configure a reverse proxy (Caddy, Nginx) with SSL certificates
+- For Kamal, you can use Kamal's built-in proxy or your own
+
+## Production Checklist
+
+Before deploying to production:
+
+<Steps>
+  <Step title="Set Environment Variables">
+    Configure all required environment variables:
+    - `RAILS_ENV=production`
+    - `RAILS_MASTER_KEY` (from `config/master.key`)
+    - Database credentials or `DATABASE_URL`
+    - `MAILER_HOST` for email links
+  </Step>
+  
+  <Step title="Configure Database">
+    Set up your production database:
+    - Create the database
+    - Run migrations: `bin/rails db:migrate`
+    - If using PostgreSQL, ensure the server is accessible
+  </Step>
+  
+  <Step title="Configure Email">
+    Set up production email delivery:
+    - Configure SMTP settings (CloudMailin, SendGrid, etc.)
+    - Set `MAILER_HOST` to your production domain
+    - Test password reset and confirmation emails
+  </Step>
+  
+  <Step title="Enable SSL">
+    Ensure HTTPS is configured:
+    - Use platform SSL (Heroku, Render, etc.)
+    - Or configure reverse proxy with SSL certificates
+    - For Kamal, use Kamal's proxy or your own
+  </Step>
+  
+  <Step title="Test Core Features">
+    Verify everything works:
+    - User registration and email confirmation
+    - Login and authentication
+    - Password reset flow
+    - Database connectivity
+  </Step>
+</Steps>
+
+<Warning>
+  Never commit secrets to git. Always use environment variables or secure secret management for:
+  - `RAILS_MASTER_KEY`
+  - `SECRET_KEY_BASE`
+  - Database passwords
+  - API keys and tokens
+</Warning>
+
+## Next Steps
+
+Choose your deployment method:
+
+<CardGroup cols={2}>
+  <Card title="Kamal Setup" icon="docker" href="/deployment/kamal">
+    Learn how to add Kamal and deploy to your own VPS
+  </Card>
+  <Card title="Platform Deployment" icon="cloud" href="/deployment/other-platforms">
+    Deploy to Heroku, Render, Fly.io, or other platforms
+  </Card>
+</CardGroup>

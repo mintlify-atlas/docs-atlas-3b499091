@@ -1,0 +1,416 @@
+---
+title: "Documentation Generator"
+description: "Automated documentation generation for Templatizer templates"
+---
+
+## Overview
+
+The `generate-docs.sh` script automatically generates comprehensive documentation for all Templatizer templates. It creates multiple documentation files including template indexes, individual template READMEs, API documentation, troubleshooting guides, and examples.
+
+## Usage
+
+```bash
+./scripts/generate-docs.sh
+```
+
+<Note>
+  This script requires no parameters and generates documentation for all templates in the `templates/` directory.
+</Note>
+
+## Generated Documentation
+
+The script creates five main documentation files:
+
+<CardGroup cols={2}>
+  <Card title="Template Index" icon="list">
+    `docs/TEMPLATES.md` - Complete listing of all available templates
+  </Card>
+  
+  <Card title="Individual READMEs" icon="file">
+    `templates/*/README.md` - Detailed README for each template
+  </Card>
+  
+  <Card title="API Documentation" icon="code">
+    `docs/API.md` - API reference for template developers
+  </Card>
+  
+  <Card title="Troubleshooting Guide" icon="wrench">
+    `docs/TROUBLESHOOTING.md` - Common issues and solutions
+  </Card>
+  
+  <Card title="Examples" icon="graduation-cap">
+    `examples/README.md` - Usage examples and best practices
+  </Card>
+</CardGroup>
+
+## Documentation Sections
+
+### 1. Template Index (TEMPLATES.md)
+
+Generates a master index of all available templates.
+
+<CodeGroup>
+```markdown Template Index
+# Available Templates
+
+This document lists all available templates in Templatizer.
+
+## Template Index
+
+- **[rails-modern](templates/rails-modern/README.md)**: Modern Rails 8 Application with authentication and Tailwind CSS
+```
+</CodeGroup>
+
+**Generation Logic:**
+```bash
+# Add each template to the index
+for template_dir in templates/*/; do
+    if [ -d "$template_dir" ] && [ "$(basename "$template_dir")" != "*.json" ]; then
+        template_name=$(basename "$template_dir")
+        if [ -f "$template_dir/template.json" ]; then
+            template_desc=$(jq -r '.description' "$template_dir/template.json")
+            echo "- **[${template_name}](templates/${template_name}/README.md)**: ${template_desc}"
+        fi
+    fi
+done
+```
+
+### 2. Individual Template READMEs
+
+Creates detailed documentation for each template based on its `template.json` configuration.
+
+The script generates a comprehensive README for each template with:
+
+- Quick start instructions
+- Feature list from `template.json`
+- System requirements
+- Framework information
+- Validation checks
+- Troubleshooting guidance
+- Customization options
+
+<Note>
+Each template README is automatically generated from its `template.json` configuration file.
+</Note>
+
+### 3. API Documentation (API.md)
+
+Provides comprehensive API reference for template developers.
+
+<AccordionGroup>
+  <Accordion title="Template Configuration">
+    Documents the `template.json` structure:
+    
+    ```json
+    {
+      "name": "Template Name",
+      "description": "Template description",
+      "version": "1.0.0",
+      "author": "Author Name",
+      "framework": "rails",
+      "framework_version": "8.0",
+      "dependencies": {
+        "ruby": ">= 3.1.0",
+        "rails": ">= 8.0.0"
+      },
+      "features": [
+        "authentication",
+        "tailwind-css"
+      ],
+      "validation_checks": [
+        "database_connection",
+        "migration_success"
+      ]
+    }
+    ```
+  </Accordion>
+  
+  <Accordion title="Script Requirements">
+    Defines requirements for template scripts:
+    
+    **Required Variables:**
+    - `APP_NAME` - Application name
+    - `APP_NAME_LOWER` - Lowercase version
+    - `TARGET_DIR` - Target directory (usually `../$APP_NAME_LOWER`)
+    
+    **Required Functions:**
+    - `print_status()` - Info messages
+    - `print_success()` - Success messages
+    - `print_warning()` - Warning messages
+    - `print_error()` - Error messages
+  </Accordion>
+  
+  <Accordion title="Testing API">
+    Documents available test commands:
+    
+    ```bash
+    # Test a specific template
+    ./scripts/test-template.sh template_name
+    
+    # Run all tests
+    ./scripts/run-tests.sh
+    
+    # Debug a template
+    ./scripts/debug-template.sh template_name [level]
+    ```
+    
+    **Debug Levels:**
+    - `basic` - Basic analysis
+    - `detailed` - Detailed analysis with syntax checking
+    - `verbose` - Verbose analysis with full content review
+  </Accordion>
+  
+  <Accordion title="Validation Checks">
+    Lists available validation check types:
+    
+    - `database_connection` - Test database connectivity
+    - `migration_success` - Verify migrations run successfully
+    - `tailwind_compilation` - Check Tailwind CSS compilation
+    - `authentication_models` - Validate authentication setup
+    - `routes_configuration` - Check route configuration
+  </Accordion>
+</AccordionGroup>
+
+### 4. Troubleshooting Guide (TROUBLESHOOTING.md)
+
+Comprehensive troubleshooting documentation covering common issues.
+
+<Steps>
+  <Step title="Common Issues">
+    Documents frequent problems and solutions:
+    - Directory conflicts
+    - Database connection issues
+    - Migration errors
+    - Tailwind CSS issues
+    - Permission errors
+  </Step>
+  
+  <Step title="Debugging Tools">
+    Instructions for using debugging utilities:
+    ```bash
+    # Basic debugging
+    ./scripts/debug-template.sh template_name
+    
+    # Detailed debugging
+    ./scripts/debug-template.sh template_name detailed
+    
+    # Test specific template
+    ./scripts/test-template.sh template_name
+    ```
+  </Step>
+  
+  <Step title="System Requirements">
+    Lists required tools and installation commands:
+    - Ruby 3.1+
+    - Rails 8.0+
+    - PostgreSQL 14+
+    - Node.js 18+
+  </Step>
+  
+  <Step title="Advanced Troubleshooting">
+    Deep-dive debugging for complex issues:
+    - Database troubleshooting
+    - Ruby/Rails issues
+    - Node.js problems
+    - Template validation
+  </Step>
+</Steps>
+
+### 5. Examples Documentation (examples/README.md)
+
+Provides practical usage examples and best practices.
+
+<Tabs>
+  <Tab title="Basic Usage">
+    ```bash
+    # Navigate to templatizer directory
+    cd templatizer
+    
+    # Make script executable
+    chmod +x templates/rails-modern/create_rails_app.sh
+    
+    # Create a new Rails app
+    ./templates/rails-modern/create_rails_app.sh MyApp
+    
+    # Navigate to your new app
+    cd ../MyApp
+    
+    # Start the development server
+    bin/dev
+    ```
+  </Tab>
+  
+  <Tab title="Multiple Apps">
+    ```bash
+    # Create multiple apps
+    ./templates/rails-modern/create_rails_app.sh BlogApp
+    ./templates/rails-modern/create_rails_app.sh EcommerceApp
+    ./templates/rails-modern/create_rails_app.sh PortfolioApp
+    ```
+  </Tab>
+  
+  <Tab title="Custom Templates">
+    ```bash
+    # Create your own template
+    mkdir templates/my-template
+    # ... add your template files
+    ./scripts/test-template.sh my-template
+    ```
+  </Tab>
+</Tabs>
+
+## Script Output
+
+<CodeGroup>
+```bash Generation Process
+📚 Generating Documentation
+================================================
+[INFO] Generating main documentation...
+[INFO] Generating individual template documentation...
+[INFO] Processing template: rails-modern
+[INFO] Generating API documentation...
+[INFO] Generating troubleshooting guide...
+[INFO] Generating examples documentation...
+[SUCCESS] Documentation generation completed!
+[INFO] Generated documentation:
+  - docs/TEMPLATES.md: Template index
+  - docs/API.md: API documentation
+  - docs/TROUBLESHOOTING.md: Troubleshooting guide
+  - examples/README.md: Usage examples
+  - Individual template READMEs in templates/*/README.md
+```
+</CodeGroup>
+
+## Directory Structure
+
+After running the documentation generator:
+
+```plaintext
+templatizer/
+├── docs/
+│   ├── TEMPLATES.md          # Template index
+│   ├── API.md                # API documentation
+│   └── TROUBLESHOOTING.md    # Troubleshooting guide
+├── examples/
+│   └── README.md             # Usage examples
+└── templates/
+    └── rails-modern/
+        ├── README.md         # Generated template README
+        ├── template.json     # Template configuration
+        └── create_rails_app.sh
+```
+
+## Customization
+
+### Adding Custom Sections
+
+You can modify the script to add custom sections to generated documentation:
+
+```bash
+# Add a custom section to template READMEs
+cat >> "$template_dir/README.md" << EOF
+
+## Custom Section
+
+Your custom content here
+EOF
+```
+
+### Template Variables
+
+The script uses these `jq` queries to extract template data:
+
+<CodeGroup>
+```bash Template Queries
+# Extract configuration values
+jq -r '.name' "$template_dir/template.json"
+jq -r '.description' "$template_dir/template.json"
+jq -r '.framework' "$template_dir/template.json"
+jq -r '.framework_version' "$template_dir/template.json"
+jq -r '.version' "$template_dir/template.json"
+jq -r '.author' "$template_dir/template.json"
+
+# Extract arrays
+jq -r '.features[] | "- " + .' "$template_dir/template.json"
+jq -r '.validation_checks[] | "- " + .' "$template_dir/template.json"
+
+# Extract dependencies
+jq -r '.dependencies | to_entries[] | "- **" + .key + "**: " + .value'
+```
+</CodeGroup>
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Keep template.json Updated" icon="sync">
+    Ensure `template.json` is accurate before generating docs - all documentation is derived from this file.
+  </Card>
+  
+  <Card title="Regenerate After Changes" icon="rotate">
+    Run the generator after any template updates to keep documentation in sync.
+  </Card>
+  
+  <Card title="Review Generated Docs" icon="eye">
+    Always review generated documentation for accuracy and completeness.
+  </Card>
+  
+  <Card title="Version Control" icon="code-branch">
+    Commit generated documentation to version control for team visibility.
+  </Card>
+</CardGroup>
+
+<Warning>
+  The documentation generator overwrites existing README files in template directories. Backup any custom documentation before running.
+</Warning>
+
+## Integration with Workflow
+
+<Steps>
+  <Step title="Develop Template">
+    Create or update template files and configuration
+  </Step>
+  
+  <Step title="Test Template">
+    ```bash
+    ./scripts/test-template.sh template-name
+    ```
+  </Step>
+  
+  <Step title="Debug if Needed">
+    ```bash
+    ./scripts/debug-template.sh template-name detailed
+    ```
+  </Step>
+  
+  <Step title="Generate Documentation">
+    ```bash
+    ./scripts/generate-docs.sh
+    ```
+  </Step>
+  
+  <Step title="Review and Commit">
+    Review generated docs and commit to version control
+  </Step>
+</Steps>
+
+## Output Files Summary
+
+| File | Purpose | Location |
+|------|---------|----------|
+| Template Index | Lists all templates | `docs/TEMPLATES.md` |
+| Template README | Individual template docs | `templates/*/README.md` |
+| API Documentation | Developer API reference | `docs/API.md` |
+| Troubleshooting | Issue resolution guide | `docs/TROUBLESHOOTING.md` |
+| Examples | Usage examples | `examples/README.md` |
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Testing" icon="vial" href="/scripts/testing">
+    Test your documented templates with the testing framework.
+  </Card>
+  
+  <Card title="Debugging" icon="bug" href="/scripts/debugging">
+    Debug template issues before generating documentation.
+  </Card>
+</CardGroup>

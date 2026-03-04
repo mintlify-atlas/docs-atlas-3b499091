@@ -1,0 +1,590 @@
+---
+title: Creating Templates
+description: Learn how to create your own templates for Templatizer
+---
+
+# Creating Templates
+
+This guide will walk you through creating your own templates for Templatizer. You'll learn the structure, requirements, and best practices for building templates that generate applications.
+
+## Template Structure
+
+Every template follows a standard directory structure:
+
+```
+templates/
+└── your-template-name/
+    ├── template.json          # Template configuration
+    ├── create_rails_app.sh    # Main creation script
+    ├── README.md              # Template documentation
+    └── [additional files]     # Optional supporting files
+```
+
+## Quick Start
+
+<Steps>
+  <Step title="Create template directory">
+    ```bash
+    mkdir templates/your-template-name
+    cd templates/your-template-name
+    ```
+  </Step>
+  
+  <Step title="Create template.json">
+    Define your template configuration (see below)
+  </Step>
+  
+  <Step title="Create creation script">
+    Write your template script (see examples below)
+  </Step>
+  
+  <Step title="Test your template">
+    ```bash
+    ./create_rails_app.sh TestApp
+    ```
+  </Step>
+  
+  <Step title="Document your template">
+    Create README.md with usage instructions
+  </Step>
+</Steps>
+
+## Template Configuration (template.json)
+
+The `template.json` file defines your template's metadata and requirements.
+
+### Basic Configuration
+
+```json
+{
+  "name": "Your Template Name",
+  "description": "Brief description of what your template creates",
+  "version": "1.0.0",
+  "author": "Your Name",
+  "framework": "rails",
+  "framework_version": "8.0"
+}
+```
+
+### Configuration Fields
+
+<ParamField path="name" type="string" required>
+  Display name of your template
+</ParamField>
+
+<ParamField path="description" type="string" required>
+  Brief description of what the template creates and its features
+</ParamField>
+
+<ParamField path="version" type="string" required>
+  Semantic version number (e.g., "1.0.0")
+</ParamField>
+
+<ParamField path="author" type="string" required>
+  Template creator's name or organization
+</ParamField>
+
+<ParamField path="framework" type="string" required>
+  Framework the template is for (e.g., "rails", "react", "vue")
+</ParamField>
+
+<ParamField path="framework_version" type="string" required>
+  Minimum framework version required (e.g., "8.0")
+</ParamField>
+
+<ParamField path="dependencies" type="object">
+  Required software versions:
+  ```json
+  {
+    "ruby": ">= 3.1.0",
+    "rails": ">= 8.0.0",
+    "postgresql": ">= 14.0",
+    "node": ">= 18.0"
+  }
+  ```
+</ParamField>
+
+<ParamField path="features" type="array">
+  List of features included in the template:
+  ```json
+  [
+    "authentication",
+    "tailwind-css",
+    "hotwire",
+    "postgresql"
+  ]
+  ```
+</ParamField>
+
+<ParamField path="validation_checks" type="array">
+  List of validation checks to run:
+  ```json
+  [
+    "database_connection",
+    "migration_success",
+    "tailwind_compilation"
+  ]
+  ```
+</ParamField>
+
+### Full Example
+
+<CodeGroup>
+```json Rails Template
+{
+  "name": "Rails Modern App",
+  "description": "A modern Rails 8 application with authentication, Tailwind CSS, and Hotwire",
+  "version": "1.0.0",
+  "author": "Templatizer Team",
+  "framework": "rails",
+  "framework_version": "8.0",
+  "dependencies": {
+    "ruby": ">= 3.1.0",
+    "rails": ">= 8.0.0",
+    "postgresql": ">= 14.0",
+    "node": ">= 18.0"
+  },
+  "features": [
+    "authentication",
+    "tailwind-css",
+    "hotwire",
+    "postgresql",
+    "modern-ui",
+    "pwa-ready"
+  ],
+  "validation_checks": [
+    "database_connection",
+    "migration_success",
+    "tailwind_compilation",
+    "authentication_models",
+    "routes_configuration"
+  ]
+}
+```
+</CodeGroup>
+
+## Creation Script
+
+The creation script is the heart of your template. It generates the application based on your specifications.
+
+### Script Template
+
+Here's a basic template structure based on the Rails Modern template:
+
+```bash
+#!/bin/bash
+
+# Your Template Name
+# Description of what this template creates
+
+set -e  # Exit on any error
+
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
+
+# Helper functions
+print_status() {
+    echo -e "${BLUE}[INFO]${NC} $1"
+}
+
+print_success() {
+    echo -e "${GREEN}[SUCCESS]${NC} $1"
+}
+
+print_warning() {
+    echo -e "${YELLOW}[WARNING]${NC} $1"
+}
+
+print_error() {
+    echo -e "${RED}[ERROR]${NC} $1"
+}
+
+# Validate arguments
+if [ $# -eq 0 ]; then
+    print_error "Please provide an app name"
+    echo "Usage: $0 <app_name> [options]"
+    exit 1
+fi
+
+APP_NAME=$1
+APP_NAME_LOWER=$(echo $APP_NAME | tr '[:upper:]' '[:lower:]')
+TARGET_DIR="../$APP_NAME_LOWER"
+
+# Your template logic here...
+```
+
+### Key Components
+
+<AccordionGroup>
+  <Accordion title="1. Argument Validation">
+    Always validate that required arguments are provided:
+    
+    ```bash
+    if [ $# -eq 0 ]; then
+        print_error "Please provide an app name"
+        echo "Usage: $0 <app_name> [database]"
+        echo "  database: postgresql (default) or sqlite"
+        exit 1
+    fi
+    
+    APP_NAME=$1
+    DATABASE=${2:-postgresql}  # Default to postgresql
+    ```
+  </Accordion>
+  
+  <Accordion title="2. Conflict Detection">
+    Check for existing directories and databases:
+    
+    ```bash
+    print_status "Checking for potential conflicts..."
+    
+    CONFLICTS_FOUND=false
+    
+    if [ -d "$TARGET_DIR" ]; then
+        print_warning "Directory $TARGET_DIR already exists!"
+        CONFLICTS_FOUND=true
+    fi
+    
+    if [ "$CONFLICTS_FOUND" = true ]; then
+        while true; do
+            read -p "Proceed and overwrite? (y/N): " -n 1 -r
+            echo
+            case $REPLY in
+                [Yy]* ) break;;
+                [Nn]* | "" ) 
+                    print_error "Operation cancelled."
+                    exit 1
+                    ;;
+            esac
+        done
+    fi
+    ```
+  </Accordion>
+  
+  <Accordion title="3. Application Generation">
+    Generate the base application:
+    
+    ```bash
+    print_status "Generating Rails application..."
+    rails new $TARGET_DIR \
+        --database=postgresql \
+        --css=tailwind \
+        --javascript=importmap \
+        --skip-git \
+        --skip-test
+    
+    cd $TARGET_DIR
+    ```
+  </Accordion>
+  
+  <Accordion title="4. Dependency Installation">
+    Install required gems and packages:
+    
+    ```bash
+    print_status "Installing additional gems..."
+    
+    cat >> Gemfile << 'EOF'
+    # Your additional gems
+    gem "bcrypt", "~> 3.1.7"
+    EOF
+    
+    bundle install
+    ```
+  </Accordion>
+  
+  <Accordion title="5. File Generation">
+    Create models, controllers, views, etc.:
+    
+    ```bash
+    print_status "Creating authentication system..."
+    
+    # Generate models
+    rails generate model User email:string password_digest:string
+    
+    # Create controllers
+    cat > app/controllers/sessions_controller.rb << 'EOF'
+    class SessionsController < ApplicationController
+      # Controller code here
+    end
+    EOF
+    ```
+  </Accordion>
+  
+  <Accordion title="6. Database Setup">
+    Create and migrate the database:
+    
+    ```bash
+    print_status "Setting up database..."
+    
+    if [ "$CONFLICTS_FOUND" = true ]; then
+        rails db:drop db:create
+    else
+        rails db:create
+    fi
+    
+    rails db:migrate
+    ```
+  </Accordion>
+</AccordionGroup>
+
+### Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Error Handling" icon="triangle-exclamation">
+    Use `set -e` to exit on errors and provide helpful error messages
+  </Card>
+  <Card title="User Feedback" icon="comments">
+    Use colored output functions to keep users informed of progress
+  </Card>
+  <Card title="Idempotency" icon="rotate">
+    Make your script safe to run multiple times
+  </Card>
+  <Card title="Validation" icon="check-circle">
+    Validate inputs and check for conflicts before making changes
+  </Card>
+</CardGroup>
+
+## Real-World Example
+
+Here's how the Rails Modern template handles database configuration:
+
+```bash
+# Accept database argument
+APP_NAME=$1
+DATABASE=${2:-postgresql}
+
+# Convert to Rails format
+if [ "$DATABASE" = "sqlite" ]; then
+  DATABASE_RAILS="sqlite3"
+else
+  DATABASE_RAILS="postgresql"
+fi
+
+print_status "Creating Rails app: $APP_NAME (database: $DATABASE_RAILS)"
+
+# Generate with correct database
+rails new $TARGET_DIR \
+    --database=$DATABASE_RAILS \
+    --css=tailwind \
+    --javascript=importmap
+```
+
+## Testing Your Template
+
+<Steps>
+  <Step title="Test basic creation">
+    ```bash
+    ./create_rails_app.sh TestApp
+    cd ../testapp
+    ```
+  </Step>
+  
+  <Step title="Verify database setup">
+    ```bash
+    rails db:migrate
+    rails db:migrate:status
+    ```
+  </Step>
+  
+  <Step title="Test the application">
+    ```bash
+    rails server -p 3000
+    # Visit http://localhost:3000
+    ```
+  </Step>
+  
+  <Step title="Test conflict handling">
+    ```bash
+    # Run the template again with same name
+    cd ../your-template
+    ./create_rails_app.sh TestApp
+    # Verify conflict detection works
+    ```
+  </Step>
+</Steps>
+
+<Warning>
+Always test your template thoroughly before sharing:
+- Test with different arguments
+- Test conflict detection
+- Test on a clean system
+- Verify all features work
+</Warning>
+
+## Documentation Requirements
+
+Every template should include comprehensive documentation:
+
+### README.md
+
+```markdown
+# Your Template Name
+
+Brief description of what the template creates.
+
+## Features
+
+- Feature 1
+- Feature 2
+- Feature 3
+
+## Usage
+
+\`\`\`bash
+./create_rails_app.sh <app_name> [options]
+\`\`\`
+
+## Requirements
+
+- Ruby >= 3.1.0
+- Rails >= 8.0.0
+- Additional requirements...
+
+## What Gets Created
+
+Detailed list of models, controllers, views, etc.
+
+## Configuration
+
+How to configure the generated application.
+
+## Troubleshooting
+
+Common issues and solutions.
+```
+
+## Advanced Features
+
+### Heredoc for File Creation
+
+Use heredocs to create files with multi-line content:
+
+```bash
+cat > app/models/user.rb << 'EOF'
+class User < ApplicationRecord
+  has_secure_password
+  
+  validates :email, presence: true, uniqueness: true
+  validates :password, length: { minimum: 8 }
+end
+EOF
+```
+
+<Tip>
+Use `'EOF'` (quoted) to prevent variable expansion in heredocs, ensuring your code is written exactly as intended.
+</Tip>
+
+### Dynamic Content Generation
+
+Generate content based on user input:
+
+```bash
+APP_NAME_CLASS=$(echo $APP_NAME | sed 's/\([a-z0-9]\)\([A-Z]\)/\1_\2/g' | tr '[:upper:]' '[:lower:]')
+
+cat > config/application.rb << EOF
+module ${APP_NAME_CLASS}
+  class Application < Rails::Application
+    # Configuration here
+  end
+end
+EOF
+```
+
+### Conditional Features
+
+Allow users to enable/disable features:
+
+```bash
+if [ "$INCLUDE_AUTH" = "true" ]; then
+    print_status "Installing authentication..."
+    # Generate authentication code
+fi
+```
+
+## Validation Checks
+
+Implement validation to ensure everything was created correctly:
+
+```bash
+print_status "Running validation checks..."
+
+# Check database connection
+if rails runner "puts 'Database OK'" 2>/dev/null | grep -q "Database OK"; then
+    print_success "Database connection verified"
+else
+    print_error "Database connection failed"
+    exit 1
+fi
+
+# Check migrations
+if rails db:migrate:status | grep -q "up"; then
+    print_success "Migrations completed"
+else
+    print_warning "No migrations found"
+fi
+```
+
+## Contributing Your Template
+
+Once your template is ready, you can contribute it:
+
+<Steps>
+  <Step title="Fork the repository">
+    Fork the Templatizer repository on GitHub
+  </Step>
+  
+  <Step title="Create a branch">
+    ```bash
+    git checkout -b feature/your-template-name
+    ```
+  </Step>
+  
+  <Step title="Add your template">
+    Place your template in the `templates/` directory
+  </Step>
+  
+  <Step title="Test thoroughly">
+    Ensure your template works correctly
+  </Step>
+  
+  <Step title="Submit a pull request">
+    Include:
+    - Template description
+    - Testing evidence
+    - Documentation
+  </Step>
+</Steps>
+
+## Checklist
+
+Before submitting your template, verify:
+
+<Check>template.json has all required fields</Check>
+<Check>Creation script includes error handling</Check>
+<Check>Conflict detection is implemented</Check>
+<Check>User prompts are clear and helpful</Check>
+<Check>README.md documents all features</Check>
+<Check>Template has been tested on clean system</Check>
+<Check>All validation checks pass</Check>
+<Check>Code follows style guidelines</Check>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="View Examples" icon="book" href="/templates/rails-modern">
+    Study the Rails Modern template for a complete example
+  </Card>
+  <Card title="Learn Features" icon="list" href="/templates/features">
+    Understand what features to include in your template
+  </Card>
+  <Card title="Contribute" icon="code-pull-request">
+    Submit your template to the Templatizer repository
+  </Card>
+  <Card title="Get Help" icon="question">
+    Ask questions in GitHub Discussions
+  </Card>
+</CardGroup>

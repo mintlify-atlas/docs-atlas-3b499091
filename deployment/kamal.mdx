@@ -1,0 +1,348 @@
+---
+title: Kamal Deployment
+description: Deploy your Rails application to your own VPS using Kamal and Docker
+---
+
+Kamal is an optional add-on for deploying Rails apps as Docker containers to one or more servers. It works with Rails 8 and supports PostgreSQL (or MySQL) as an accessory.
+
+<Note>
+  The template does **not** include Kamal by default. Follow this guide to add Kamal to your generated application.
+</Note>
+
+## When to Use Kamal
+
+Kamal is ideal when:
+
+- You want **full control** over the server and stack
+- You have (or will get) a VPS: DigitalOcean, Hetzner, Linode, AWS EC2, etc.
+- You are comfortable with SSH, Docker, and environment/secrets management
+- You want to deploy to your own infrastructure with Docker containers
+
+## Prerequisites
+
+### Local Machine Requirements
+
+Install these on your **local machine** (where you run `kamal`):
+
+<Steps>
+  <Step title="Install Docker">
+    Build and run app images locally
+    
+    ```bash
+    # Visit docker.com for installation instructions
+    # https://docs.docker.com/get-docker/
+    ```
+  </Step>
+  
+  <Step title="Install Kamal">
+    Deployment CLI tool
+    
+    ```bash
+    gem install kamal
+    # Or add to your Gemfile
+    ```
+  </Step>
+  
+  <Step title="Set Up SSH Keys">
+    Configure SSH access to your servers
+    
+    ```bash
+    # Generate SSH key if you don't have one
+    ssh-keygen
+    
+    # Add your public key to the server
+    ssh-copy-id user@your-server-ip
+    ```
+  </Step>
+  
+  <Step title="Set Up Container Registry">
+    Choose and configure a container registry:
+    - Docker Hub
+    - GitHub Container Registry
+    - Or any other registry
+    
+    ```bash
+    # Log in to Docker Hub
+    docker login
+    ```
+  </Step>
+</Steps>
+
+### Server Requirements
+
+Your **deployment server(s)** need:
+
+| Requirement | Details |
+|-------------|--------|
+| **OS** | Linux (Ubuntu 22.04 / 24.04 recommended) |
+| **Docker** | Kamal can install via `kamal server bootstrap` |
+| **Network** | Open SSH (22) and app ports (e.g., 80/443) |
+| **Root Access** | Required for initial setup |
+
+## Adding Kamal to Your App
+
+<Steps>
+  <Step title="Install Kamal Gem">
+    Add Kamal to your application
+    
+    ```bash
+    cd /path/to/your-app
+    bundle add kamal --require false
+    ```
+  </Step>
+  
+  <Step title="Install Kamal Configuration">
+    Generate Kamal config files (Rails 8 style)
+    
+    ```bash
+    bin/rails kamal:install
+    ```
+    
+    This creates:
+    - `config/deploy.yml` – servers, roles, env, accessories
+    - `.env.erb` – template for env vars on the server
+    - `Dockerfile` – if not already present
+  </Step>
+  
+  <Step title="Configure deploy.yml">
+    Edit `config/deploy.yml` with your settings:
+    
+    ```yaml config/deploy.yml
+    service: myapp
+    image: username/myapp
+    
+    servers:
+      web:
+        hosts:
+          - your-server-ip
+        labels:
+          traefik.http.routers.myapp.rule: Host(`yourapp.com`)
+    
+    registry:
+      username: your-docker-username
+      password:
+        - KAMAL_REGISTRY_PASSWORD
+    
+    env:
+      secret:
+        - RAILS_MASTER_KEY
+      clear:
+        RAILS_ENV: production
+    ```
+  </Step>
+  
+  <Step title="Configure Environment Variables">
+    Copy `.env.erb` to `.env` and add your secrets:
+    
+    ```bash .env
+    KAMAL_REGISTRY_PASSWORD=your-registry-password
+    RAILS_MASTER_KEY=your-rails-master-key
+    DATABASE_URL=postgresql://user:pass@host:5432/dbname
+    ```
+    
+    <Warning>
+      Never commit `.env` or real secrets to git. Add `.env` to your `.gitignore`.
+    </Warning>
+  </Step>
+  
+  <Step title="Bootstrap Servers">
+    Install Docker on your servers (first time only)
+    
+    ```bash
+    kamal server bootstrap
+    ```
+    
+    This prepares your server with Docker and other dependencies.
+  </Step>
+  
+  <Step title="Deploy Your Application">
+    Build and deploy your app
+    
+    ```bash
+    kamal deploy
+    ```
+    
+    Kamal will:
+    1. Build your Docker image
+    2. Push it to the registry
+    3. Pull it on your servers
+    4. Start your application containers
+  </Step>
+</Steps>
+
+## PostgreSQL Configuration
+
+If you use PostgreSQL in production, you can run it as a Kamal accessory on the same (or another) server.
+
+### Adding PostgreSQL Accessory
+
+In `config/deploy.yml`, add an `accessories` section:
+
+```yaml config/deploy.yml
+accessories:
+  db:
+    image: postgres:16
+    host: your-server-ip
+    port: 5432
+    env:
+      clear:
+        POSTGRES_USER: your_app
+        POSTGRES_DB: your_app_production
+      secret:
+        - POSTGRES_PASSWORD
+    directories:
+      - data:/var/lib/postgresql/data
+```
+
+Then add to your `.env`:
+
+```bash .env
+POSTGRES_PASSWORD=your-secure-password
+DATABASE_URL=postgresql://your_app:your-secure-password@your-server-ip:5432/your_app_production
+```
+
+<Tip>
+  Your app's production config uses `DATABASE_URL` or individual environment variables (`POSTGRES_USER`, `POSTGRES_PASSWORD`, etc.) via `config/database.yml`.
+</Tip>
+
+## SQLite in Production
+
+Apps generated with the **SQLite** option can use SQLite in production, but you have two options:
+
+<Tabs>
+  <Tab title="Option A: Use PostgreSQL">
+    Recommended for production scalability
+    
+    1. Add the `pg` gem to your Gemfile:
+       ```ruby Gemfile
+       gem 'pg'
+       ```
+    
+    2. Configure production database in `config/database.yml`:
+       ```yaml config/database.yml
+       production:
+         adapter: postgresql
+         encoding: unicode
+         pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+         url: <%= ENV['DATABASE_URL'] %>
+       ```
+    
+    3. Add a PostgreSQL accessory (see above)
+  </Tab>
+  
+  <Tab title="Option B: Use SQLite">
+    Simpler, but with limitations
+    
+    1. Ensure your app has a **persistent volume** for the SQLite file
+    2. Configure volume in `config/deploy.yml`:
+       ```yaml
+       volumes:
+         - "./storage:/rails/storage"
+       ```
+    3. Ensure **only one process** writes to the database
+    
+    <Warning>
+      SQLite in production works for small apps but doesn't scale well with multiple servers or high concurrency.
+    </Warning>
+  </Tab>
+</Tabs>
+
+## Production Checklist
+
+Before deploying to production, verify:
+
+<Check>
+  `RAILS_ENV=production` is set
+</Check>
+
+<Check>
+  `RAILS_MASTER_KEY` is set and kept secret
+</Check>
+
+<Check>
+  Database URL or DB credentials are configured
+</Check>
+
+<Check>
+  `SECRET_KEY_BASE` is set (Rails usually derives from master key)
+</Check>
+
+<Check>
+  Mailer: `MAILER_HOST` is configured (and optional CloudMailin/SMTP)
+</Check>
+
+<Check>
+  SSL: Kamal's proxy or reverse proxy (Caddy, Nginx) with HTTPS
+</Check>
+
+## Useful Kamal Commands
+
+Common commands for managing your deployment:
+
+| Command | Purpose |
+|---------|--------|
+| `kamal deploy` | Build image, push, and deploy app |
+| `kamal app exec -i bash` | Open a shell in the app container |
+| `kamal app logs` | Tail app logs |
+| `kamal app logs -f` | Follow logs in real-time |
+| `kamal server bootstrap` | Install Docker on servers (first time) |
+| `kamal env push` | Push env vars from `.env` to servers |
+| `kamal rollback` | Roll back to previous version |
+| `kamal app restart` | Restart the application |
+
+## Troubleshooting
+
+### Build Fails
+
+```bash
+# Check Docker is running locally
+docker ps
+
+# Verify Dockerfile is correct
+cat Dockerfile
+
+# Try building manually
+docker build -t test .
+```
+
+### Deployment Fails
+
+```bash
+# Check server connectivity
+ssh user@your-server-ip
+
+# Verify Docker is running on server
+ssh user@your-server-ip "docker ps"
+
+# Check Kamal logs
+kamal app logs
+```
+
+### Database Connection Issues
+
+```bash
+# Test database connection
+kamal app exec -i bash
+# Then in container:
+bin/rails db:migrate:status
+
+# Check database URL
+kamal env push  # Re-push environment variables
+```
+
+## Learn More
+
+<CardGroup cols={2}>
+  <Card title="Kamal Documentation" icon="book" href="https://kamal-deploy.org/docs">
+    Official Kamal documentation and guides
+  </Card>
+  <Card title="Rails Deployment Guide" icon="train" href="https://guides.rubyonrails.org/deploying.html">
+    Rails 8 deployment best practices
+  </Card>
+  <Card title="Kamal + PostgreSQL Wiki" icon="database" href="https://kamal.wiki/accessory/deploying-rails-application-with-kamal-and-postgres">
+    Community guide for PostgreSQL setup
+  </Card>
+  <Card title="Other Platforms" icon="cloud" href="/deployment/other-platforms">
+    Alternative deployment options
+  </Card>
+</CardGroup>

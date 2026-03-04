@@ -1,0 +1,261 @@
+---
+title: Creating Applications
+description: Learn how to create new Rails applications using the Templatizer script
+---
+
+Templatizer makes it easy to create modern Rails 8 applications with pre-configured authentication, Tailwind CSS, and best practices built-in.
+
+## Quick Start
+
+The fastest way to create a new Rails application:
+
+<Steps>
+  <Step title="Navigate to Templatizer">
+    ```bash
+    cd templatizer
+    ```
+  </Step>
+  
+  <Step title="Make the script executable">
+    ```bash
+    chmod +x templates/rails-modern/create_rails_app.sh
+    ```
+  </Step>
+  
+  <Step title="Create your app">
+    ```bash
+    # PostgreSQL (default)
+    ./templates/rails-modern/create_rails_app.sh MyAwesomeApp
+    
+    # Or with SQLite
+    ./templates/rails-modern/create_rails_app.sh MyAwesomeApp sqlite
+    ```
+  </Step>
+  
+  <Step title="Start development">
+    ```bash
+    cd ../myawesomeapp
+    bin/dev
+    ```
+  </Step>
+</Steps>
+
+Visit `http://localhost:3000` to see your new application.
+
+## Script Usage
+
+The `create_rails_app.sh` script accepts two arguments:
+
+```bash
+./templates/rails-modern/create_rails_app.sh <app_name> [database]
+```
+
+### Arguments
+
+| Argument | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `app_name` | Yes | - | Name of your Rails application |
+| `database` | No | `postgresql` | Database adapter: `postgresql` or `sqlite` |
+
+### Examples
+
+<CodeGroup>
+```bash PostgreSQL (Default)
+./templates/rails-modern/create_rails_app.sh MyApp
+```
+
+```bash SQLite
+./templates/rails-modern/create_rails_app.sh MyApp sqlite
+```
+
+```bash Multiple Word Names
+./templates/rails-modern/create_rails_app.sh MyAwesomeApp
+# Creates: ../myawesomeapp/
+```
+</CodeGroup>
+
+<Note>
+The app name will be converted to lowercase for directory names and properly formatted for Ruby class names.
+</Note>
+
+## Where Apps Are Created
+
+Templatizer creates new applications in the **parent directory** (`../`) so that:
+
+- The templatizer itself can be version controlled independently
+- Each new app gets its own separate directory and git repository
+- You can easily organize multiple projects while keeping templatizer as a standalone tool
+
+```
+parent-directory/
+├── templatizer/              # Your templatizer installation
+│   └── templates/
+│       └── rails-modern/
+│           └── create_rails_app.sh
+├── myawesomeapp/            # Your newly created app
+├── another-project/         # Another app
+└── third-app/               # Yet another app
+```
+
+## Conflict Detection
+
+The script automatically checks for potential conflicts before creating your app:
+
+<Steps>
+  <Step title="Directory Check">
+    Verifies if the target directory already exists
+  </Step>
+  
+  <Step title="Database Check">
+    Attempts to connect to verify if the database exists
+  </Step>
+  
+  <Step title="User Confirmation">
+    If conflicts are found, prompts you to overwrite or cancel
+  </Step>
+</Steps>
+
+<Warning>
+If you choose to overwrite, the script will:
+- Remove the existing directory completely
+- Drop and recreate the database
+- Create a fresh installation
+
+Make sure you have backups of any important data!
+</Warning>
+
+### Conflict Handling Example
+
+```bash
+$ ./templates/rails-modern/create_rails_app.sh ExistingApp
+[INFO] Checking for potential conflicts...
+[WARNING] Directory ../existingapp already exists!
+[WARNING] Conflicts detected! The following already exist:
+  - Directory: ../existingapp
+  
+Do you want to proceed and overwrite existing files/database? (y/N): n
+[ERROR] Operation cancelled by user.
+```
+
+## What Gets Created
+
+When you run the script, it performs these steps:
+
+<Tabs>
+  <Tab title="1. Rails App Generation">
+    ```bash
+    rails new ../myapp \
+      --database=postgresql \
+      --css=tailwind \
+      --javascript=importmap \
+      --skip-git \
+      --skip-test \
+      --skip-system-test \
+      --skip-bundle
+    ```
+    
+    Creates a new Rails 8 application with:
+    - PostgreSQL or SQLite database
+    - Tailwind CSS for styling
+    - Importmap for JavaScript
+  </Tab>
+  
+  <Tab title="2. Authentication System">
+    The script generates a complete authentication system:
+    
+    - **User model** with secure password handling
+    - **Session model** for session management
+    - **Authentication concern** for controllers
+    - **Mailers** for password reset and email confirmation
+    - **Secure tokens** with expiration:
+      - Password reset: 20 minutes
+      - Email verification: 2 days
+      - Magic links: 5 minutes
+  </Tab>
+  
+  <Tab title="3. Controllers & Views">
+    Creates controllers and views for:
+    
+    - Home (landing page)
+    - Sessions (sign in/out)
+    - Sign ups (registration)
+    - Password resets
+    - Email confirmations
+    
+    All with modern, responsive Tailwind CSS styling.
+  </Tab>
+  
+  <Tab title="4. Database Setup">
+    The script automatically:
+    
+    - Creates the database
+    - Generates migrations for users and sessions
+    - Adds proper indexes
+    - Runs all migrations
+  </Tab>
+</Tabs>
+
+## Output Messages
+
+The script provides color-coded output to help you track progress:
+
+```bash
+[INFO]    Normal progress updates
+[SUCCESS] Successful operations
+[WARNING] Potential issues or conflicts
+[ERROR]   Problems that need attention
+```
+
+## Next Steps
+
+After creating your app:
+
+<CardGroup cols={2}>
+  <Card title="Customize" icon="palette">
+    Update branding, colors, and content to match your project
+  </Card>
+  
+  <Card title="Add Features" icon="plus">
+    Create models, controllers, and views for your specific needs
+  </Card>
+  
+  <Card title="Configure Email" icon="envelope">
+    Set up production email delivery
+  </Card>
+  
+  <Card title="Deploy" icon="rocket">
+    Deploy to your preferred hosting platform
+  </Card>
+</CardGroup>
+
+<Tip>
+In development, all sent emails are available at `http://localhost:3000/letter_opener` for easy testing.
+</Tip>
+
+## Troubleshooting
+
+### Script Permission Denied
+
+```bash
+chmod +x templates/rails-modern/create_rails_app.sh
+```
+
+### Database Connection Error
+
+```bash
+# Check PostgreSQL is running
+sudo service postgresql status
+
+# Start PostgreSQL
+sudo service postgresql start
+```
+
+### Missing Dependencies
+
+```bash
+# Install missing gems
+bundle install
+
+# Rebuild Tailwind CSS
+rails tailwindcss:build
+```

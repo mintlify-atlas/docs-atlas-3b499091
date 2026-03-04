@@ -1,0 +1,296 @@
+---
+title: "Testing Scripts"
+description: "Comprehensive testing framework for validating Templatizer templates"
+---
+
+## Overview
+
+Templatizer includes a robust testing framework to ensure templates work correctly. The testing scripts validate template configurations, test execution, and verify all features function as expected.
+
+## Test Template Script
+
+The `test-template.sh` script tests individual templates to ensure they work correctly.
+
+### Usage
+
+```bash
+./scripts/test-template.sh <template_name> [test_app_name]
+```
+
+### Parameters
+
+<ParamField path="template_name" type="string" required>
+  The name of the template to test (e.g., `rails-modern`)
+</ParamField>
+
+<ParamField path="test_app_name" type="string">
+  Optional name for the test app. If not provided, generates: `test_{template_name}_{timestamp}`
+</ParamField>
+
+### Example
+
+```bash
+# Test the rails-modern template
+./scripts/test-template.sh rails-modern
+
+# Test with custom app name
+./scripts/test-template.sh rails-modern my_test_app
+```
+
+### What It Tests
+
+<Steps>
+  <Step title="Template Validation">
+    Verifies the template directory exists and contains required files:
+    - `template.json` - Template configuration
+    - `create_rails_app.sh` - Creation script
+  </Step>
+  
+  <Step title="Template Execution">
+    Runs the template creation script and verifies the app is created successfully in the parent directory (`../`).
+  </Step>
+  
+  <Step title="Database Connection">
+    Tests database connectivity using Rails runner:
+    ```bash
+    rails runner "puts 'Database connection successful'"
+    ```
+  </Step>
+  
+  <Step title="Migrations">
+    Checks that migrations ran successfully:
+    ```bash
+    rails db:migrate:status
+    ```
+  </Step>
+  
+  <Step title="Tailwind CSS">
+    Verifies Tailwind CSS compilation:
+    ```bash
+    rails tailwindcss:build
+    ```
+  </Step>
+  
+  <Step title="Authentication Models">
+    Tests that User and Session models are accessible:
+    ```bash
+    rails runner "puts User.count; puts Session.count"
+    ```
+  </Step>
+  
+  <Step title="Routes Configuration">
+    Validates routing setup includes authentication routes:
+    ```bash
+    rails routes | grep session
+    ```
+  </Step>
+  
+  <Step title="Server Startup">
+    Tests that the Rails server can start (10-second timeout):
+    ```bash
+    rails server -p 3001 -d
+    ```
+  </Step>
+</Steps>
+
+### Test Output
+
+<CodeGroup>
+```bash Success Output
+[INFO] Testing template: rails-modern
+[INFO] Test app name: test_rails_modern_1234567890
+[INFO] Template directory: templates/rails-modern
+[INFO] Loading template configuration...
+[INFO] Template: Modern Rails 8 Application
+[INFO] Framework: rails 8.1
+[TEST] Running template creation...
+[SUCCESS] Test app created successfully
+[TEST] Running validation checks...
+[TEST] Testing database connection...
+[SUCCESS] Database connection: OK
+[TEST] Testing migrations...
+[SUCCESS] Migrations: OK
+[TEST] Testing Tailwind CSS compilation...
+[SUCCESS] Tailwind CSS: OK
+[TEST] Testing authentication models...
+[SUCCESS] Authentication models: OK
+[TEST] Testing routes configuration...
+[SUCCESS] Routes: OK
+[TEST] Testing server startup...
+[SUCCESS] Server startup: OK
+[INFO] Cleaning up test directory...
+[SUCCESS] Template test completed successfully!
+[INFO] Template 'rails-modern' is working correctly
+```
+
+```bash Error Output
+[INFO] Testing template: rails-modern
+[ERROR] Template 'rails-modern' not found in templates directory
+```
+</CodeGroup>
+
+## Run Tests Script
+
+The `run-tests.sh` script runs the complete test suite across all templates and validates the project structure.
+
+### Usage
+
+```bash
+./scripts/run-tests.sh
+```
+
+### Test Categories
+
+<CardGroup cols={2}>
+  <Card title="Configuration Validation" icon="file-code">
+    Validates all `template.json` files using `jq` to ensure proper JSON syntax and structure.
+  </Card>
+  
+  <Card title="Script Validation" icon="terminal">
+    Checks that creation scripts exist and are executable for all templates.
+  </Card>
+  
+  <Card title="Template Execution" icon="rocket">
+    Runs full execution tests for each template (skipped in CI environments).
+  </Card>
+  
+  <Card title="Project Structure" icon="folder">
+    Validates required project files and directories exist.
+  </Card>
+</CardGroup>
+
+### Example Output
+
+<CodeGroup>
+```bash Summary Output
+🧪 Running Templatizer Test Suite
+================================================
+📋 Validating template configurations...
+[TEST] Running: Template config: rails-modern
+[SUCCESS] ✅ Template config: rails-modern: PASSED
+
+🔧 Testing template scripts...
+[TEST] Running: Script exists: rails-modern
+[SUCCESS] ✅ Script exists: rails-modern: PASSED
+[TEST] Running: Script executable: rails-modern
+[SUCCESS] ✅ Script executable: rails-modern: PASSED
+
+📁 Validating project structure...
+[TEST] Running: Scripts directory exists
+[SUCCESS] ✅ Scripts directory exists: PASSED
+[TEST] Running: Templates directory exists
+[SUCCESS] ✅ Templates directory exists: PASSED
+
+📚 Validating documentation...
+[TEST] Running: README exists
+[SUCCESS] ✅ README exists: PASSED
+
+================================================
+📊 Test Results Summary
+================================================
+[SUCCESS] Total Tests: 15
+[SUCCESS] Passed: 15
+[SUCCESS] Failed: 0
+[INFO] Success Rate: 100%
+[SUCCESS] 🎉 All tests passed!
+```
+
+```bash Failure Output
+================================================
+📊 Test Results Summary
+================================================
+[SUCCESS] Total Tests: 15
+[SUCCESS] Passed: 12
+[ERROR] Failed: 3
+[INFO] Success Rate: 80%
+[WARNING] ⚠️  Most tests passed, but some issues found
+```
+</CodeGroup>
+
+### Success Rate Thresholds
+
+<Note>
+  - **100%**: All tests passed - exits with code 0
+  - **80-99%**: Most tests passed with some issues - exits with code 1
+  - **Below 80%**: Many tests failed - exits with code 1
+</Note>
+
+### CI/CD Integration
+
+<Tip>
+  Template execution tests are automatically skipped in CI environments (when `$CI` is set) to avoid long-running tests. Configuration and structure validation still runs.
+</Tip>
+
+## Test Results Tracking
+
+The test suite tracks three metrics:
+
+- **TOTAL_TESTS**: Total number of tests executed
+- **PASSED_TESTS**: Number of successful tests
+- **FAILED_TESTS**: Number of failed tests
+
+### Test Function
+
+The `run_test` function executes a test and tracks results:
+
+```bash
+run_test() {
+    local test_name="$1"
+    local test_command="$2"
+    
+    TOTAL_TESTS=$((TOTAL_TESTS + 1))
+    print_test "Running: $test_name"
+    
+    if eval "$test_command" 2>/dev/null; then
+        print_success "✅ $test_name: PASSED"
+        PASSED_TESTS=$((PASSED_TESTS + 1))
+        return 0
+    else
+        print_error "❌ $test_name: FAILED"
+        FAILED_TESTS=$((FAILED_TESTS + 1))
+        return 1
+    fi
+}
+```
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Test Before Release" icon="check">
+    Always run the full test suite before releasing template updates.
+  </Card>
+  
+  <Card title="Cleanup" icon="broom">
+    Test scripts automatically clean up test applications after completion.
+  </Card>
+  
+  <Card title="Isolated Testing" icon="shield">
+    Each test uses a unique timestamped app name to avoid conflicts.
+  </Card>
+  
+  <Card title="Non-Interactive" icon="robot">
+    Tests run in non-interactive mode with automatic "yes" responses to prompts.
+  </Card>
+</CardGroup>
+
+## Troubleshooting Tests
+
+<Warning>
+  If tests fail, check:
+  - Required dependencies are installed (Ruby, Rails, PostgreSQL, Node.js)
+  - PostgreSQL service is running
+  - Template files have correct permissions
+  - No port conflicts (test server uses port 3001)
+</Warning>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Debugging" icon="bug" href="/scripts/debugging">
+    Learn how to debug template issues with detailed diagnostic tools.
+  </Card>
+  
+  <Card title="Documentation" icon="book" href="/scripts/documentation">
+    Generate comprehensive documentation for your templates.
+  </Card>
+</CardGroup>

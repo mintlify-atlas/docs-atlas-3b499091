@@ -1,0 +1,407 @@
+---
+title: Database Options
+description: Choose between PostgreSQL and SQLite for your Rails application
+---
+
+Templatizer supports two database options: **PostgreSQL** (recommended for production) and **SQLite** (great for quick prototyping).
+
+## Default: PostgreSQL
+
+PostgreSQL is the default database option and is recommended for production applications.
+
+```bash
+# Create app with PostgreSQL (default)
+./templates/rails-modern/create_rails_app.sh MyApp
+
+# Or explicitly specify PostgreSQL
+./templates/rails-modern/create_rails_app.sh MyApp postgresql
+```
+
+### Why PostgreSQL?
+
+<CardGroup cols={2}>
+  <Card title="Production Ready" icon="server">
+    Industry-standard database used by millions of applications
+  </Card>
+  
+  <Card title="Advanced Features" icon="star">
+    Full-text search, JSON support, advanced indexing
+  </Card>
+  
+  <Card title="Scalability" icon="chart-line">
+    Handles large datasets and high concurrent users
+  </Card>
+  
+  <Card title="Rails Default" icon="gem">
+    Recommended by Rails for production deployments
+  </Card>
+</CardGroup>
+
+### PostgreSQL Requirements
+
+<Steps>
+  <Step title="Install PostgreSQL">
+    **macOS:**
+    ```bash
+    brew install postgresql@14
+    brew services start postgresql@14
+    ```
+    
+    **Ubuntu/Debian:**
+    ```bash
+    sudo apt-get install postgresql postgresql-contrib
+    sudo service postgresql start
+    ```
+    
+    **Windows:**
+    Download from [postgresql.org](https://www.postgresql.org/download/windows/)
+  </Step>
+  
+  <Step title="Verify Installation">
+    ```bash
+    psql --version
+    # Should show: psql (PostgreSQL) 14.x or higher
+    ```
+  </Step>
+  
+  <Step title="Check Service Status">
+    ```bash
+    # macOS
+    brew services list | grep postgresql
+    
+    # Linux
+    sudo service postgresql status
+    ```
+  </Step>
+</Steps>
+
+### PostgreSQL Configuration
+
+The script configures your app with these PostgreSQL settings:
+
+```yaml database.yml
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+
+development:
+  <<: *default
+  database: myapp_development
+
+test:
+  <<: *default
+  database: myapp_test
+
+production:
+  <<: *default
+  database: myapp_production
+  username: myapp
+  password: <%= ENV["MYAPP_DATABASE_PASSWORD"] %>
+```
+
+<Note>
+The database names are automatically generated from your app name.
+</Note>
+
+## Alternative: SQLite
+
+SQLite is perfect for development, testing, and small applications.
+
+```bash
+# Create app with SQLite
+./templates/rails-modern/create_rails_app.sh MyApp sqlite
+```
+
+### When to Use SQLite
+
+<AccordionGroup>
+  <Accordion title="✅ Good For">
+    - **Rapid prototyping** - Get started quickly without database setup
+    - **Small applications** - Personal projects, demos, MVPs
+    - **Development** - Easy local development without external dependencies
+    - **Testing** - Fast, isolated test environments
+    - **Learning** - No database installation required
+  </Accordion>
+  
+  <Accordion title="❌ Not Recommended For">
+    - **Production applications** - Limited concurrent write support
+    - **High traffic sites** - Better options available for scalability
+    - **Multiple servers** - File-based, not suitable for distributed systems
+    - **Heavy write operations** - Single-writer limitation
+  </Accordion>
+</AccordionGroup>
+
+### SQLite Requirements
+
+SQLite requires minimal setup:
+
+<Tabs>
+  <Tab title="macOS">
+    SQLite is pre-installed on macOS:
+    ```bash
+    sqlite3 --version
+    ```
+  </Tab>
+  
+  <Tab title="Linux">
+    ```bash
+    sudo apt-get install sqlite3 libsqlite3-dev
+    sqlite3 --version
+    ```
+  </Tab>
+  
+  <Tab title="Windows">
+    Download from [sqlite.org](https://www.sqlite.org/download.html)
+  </Tab>
+</Tabs>
+
+### SQLite Configuration
+
+```yaml database.yml
+default: &default
+  adapter: sqlite3
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  timeout: 5000
+
+development:
+  <<: *default
+  database: storage/development.sqlite3
+
+test:
+  <<: *default
+  database: storage/test.sqlite3
+
+production:
+  <<: *default
+  database: storage/production.sqlite3
+```
+
+## Database Operations
+
+### Creating the Database
+
+The script automatically creates the database, but you can do it manually:
+
+<CodeGroup>
+```bash PostgreSQL
+# Create database
+rails db:create
+
+# Or manually with psql
+createdb myapp_development
+createdb myapp_test
+```
+
+```bash SQLite
+# Create database
+rails db:create
+
+# SQLite databases are created automatically when accessed
+```
+</CodeGroup>
+
+### Running Migrations
+
+```bash
+# Run pending migrations
+rails db:migrate
+
+# Check migration status
+rails db:migrate:status
+
+# Rollback last migration
+rails db:rollback
+```
+
+### Resetting the Database
+
+<Warning>
+This will destroy all data in your database!
+</Warning>
+
+```bash
+# Drop, create, and migrate
+rails db:reset
+
+# Or step by step
+rails db:drop
+rails db:create
+rails db:migrate
+rails db:seed
+```
+
+## Database Schema
+
+The script creates these tables automatically:
+
+### Users Table
+
+```ruby db/migrate/xxx_create_users.rb
+class CreateUsers < ActiveRecord::Migration[8.0]
+  def change
+    create_table :users do |t|
+      t.string :first_name
+      t.string :last_name
+      t.string :email_address, null: false
+      t.string :password_digest, null: false
+      t.boolean :admin, default: false
+      t.string :unconfirmed_email
+      t.datetime :email_confirmed_at
+
+      t.timestamps
+    end
+    
+    add_index :users, :email_address, unique: true
+    add_index :users, :admin
+  end
+end
+```
+
+### Sessions Table
+
+```ruby db/migrate/xxx_create_sessions.rb
+class CreateSessions < ActiveRecord::Migration[8.0]
+  def change
+    create_table :sessions do |t|
+      t.references :user, null: false, foreign_key: true
+      t.string :user_agent
+      t.string :ip_address
+
+      t.timestamps
+    end
+    
+    add_index :sessions, :created_at
+  end
+end
+```
+
+## Switching Databases
+
+If you need to switch from SQLite to PostgreSQL (or vice versa) after creation:
+
+<Steps>
+  <Step title="Update Gemfile">
+    ```ruby Gemfile
+    # Remove
+    gem "sqlite3"
+    
+    # Add
+    gem "pg"
+    ```
+  </Step>
+  
+  <Step title="Install New Gem">
+    ```bash
+    bundle install
+    ```
+  </Step>
+  
+  <Step title="Update database.yml">
+    ```yaml config/database.yml
+    default: &default
+      adapter: postgresql  # Changed from sqlite3
+      encoding: unicode
+      pool: 5
+    ```
+  </Step>
+  
+  <Step title="Create and Migrate">
+    ```bash
+    rails db:create
+    rails db:migrate
+    ```
+  </Step>
+</Steps>
+
+<Tip>
+It's easier to choose the right database from the start than to switch later!
+</Tip>
+
+## Production Considerations
+
+### PostgreSQL Production Setup
+
+<CodeGroup>
+```bash Heroku
+# Heroku automatically provisions PostgreSQL
+heroku addons:create heroku-postgresql:hobby-dev
+```
+
+```bash Railway
+# Railway auto-configures DATABASE_URL
+# No additional setup needed
+```
+
+```bash Self-Hosted
+# Set environment variables
+export DATABASE_URL="postgresql://user:password@localhost/myapp_production"
+export RAILS_MASTER_KEY="your-master-key"
+
+rails db:create RAILS_ENV=production
+rails db:migrate RAILS_ENV=production
+```
+</CodeGroup>
+
+### Connection Pooling
+
+For production applications, configure appropriate connection pooling:
+
+```ruby config/database.yml
+production:
+  <<: *default
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  url: <%= ENV["DATABASE_URL"] %>
+```
+
+<Note>
+Most hosting platforms set `DATABASE_URL` automatically.
+</Note>
+
+## Troubleshooting
+
+### PostgreSQL: Connection Refused
+
+```bash
+# Check if PostgreSQL is running
+sudo service postgresql status
+
+# Start PostgreSQL
+sudo service postgresql start
+
+# Restart PostgreSQL
+sudo service postgresql restart
+```
+
+### PostgreSQL: Role Does Not Exist
+
+```bash
+# Create PostgreSQL user
+createuser -s myapp
+
+# Or with password
+createuser -s -P myapp
+```
+
+### SQLite: Database Locked
+
+SQLite databases can lock during concurrent access:
+
+```bash
+# Increase timeout in database.yml
+timeout: 10000  # Default is 5000ms
+```
+
+### Migration Errors
+
+```bash
+# Check migration status
+rails db:migrate:status
+
+# Fix pending migrations
+rails db:migrate
+
+# If migrations are stuck, rollback and retry
+rails db:rollback
+rails db:migrate
+```

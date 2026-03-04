@@ -1,0 +1,631 @@
+---
+title: Installation
+description: Detailed installation and setup instructions for Templatizer
+---
+
+# Installation Guide
+
+This guide will walk you through setting up Templatizer and creating your first Rails application.
+
+## Prerequisites
+
+Before running the template, ensure you have the following installed on your system.
+
+### Required Software
+
+<Steps>
+  <Step title="Ruby 3.1+">
+    Install Ruby from [ruby-lang.org](https://www.ruby-lang.org/en/downloads/)
+    
+    ```bash
+    # Verify Ruby installation
+    ruby --version
+    # Should output: ruby 3.1.0 or higher
+    ```
+  </Step>
+  
+  <Step title="Rails 8.0+">
+    Install Rails gem
+    
+    ```bash
+    gem install rails
+    
+    # Verify Rails installation
+    rails --version
+    # Should output: Rails 8.0.0 or higher
+    ```
+  </Step>
+  
+  <Step title="Database">
+    Install PostgreSQL (recommended) or use SQLite
+    
+    <Tabs>
+      <Tab title="PostgreSQL">
+        Download from [postgresql.org](https://www.postgresql.org/download/)
+        
+        ```bash
+        # Verify PostgreSQL installation
+        psql --version
+        # Should output: psql (PostgreSQL) 14.0 or higher
+        
+        # Check PostgreSQL is running
+        sudo service postgresql status
+        
+        # Start PostgreSQL if needed
+        sudo service postgresql start
+        ```
+      </Tab>
+      <Tab title="SQLite">
+        SQLite is typically pre-installed on most systems
+        
+        ```bash
+        # Verify SQLite installation
+        sqlite3 --version
+        # Should output: 3.x.x
+        ```
+      </Tab>
+    </Tabs>
+  </Step>
+  
+  <Step title="Node.js 18+">
+    Install Node.js from [nodejs.org](https://nodejs.org/) (required for Tailwind CSS)
+    
+    ```bash
+    # Verify Node.js installation
+    node --version
+    # Should output: v18.0.0 or higher
+    ```
+  </Step>
+  
+  <Step title="Git">
+    Install Git from [git-scm.com](https://git-scm.com/)
+    
+    ```bash
+    # Verify Git installation
+    git --version
+    # Should output: git version 2.x.x
+    ```
+  </Step>
+</Steps>
+
+<Note>
+  All prerequisites must be installed before proceeding with the template creation.
+</Note>
+
+## Installation Steps
+
+### 1. Get Templatizer
+
+<Tabs>
+  <Tab title="Git Clone">
+    ```bash
+    git clone <repository-url>
+    cd templatizer
+    ```
+  </Tab>
+  <Tab title="Download">
+    Download and extract the templatizer folder to your desired location, then navigate to it:
+    
+    ```bash
+    cd templatizer
+    ```
+  </Tab>
+</Tabs>
+
+### 2. Make Script Executable
+
+```bash
+chmod +x templates/rails-modern/create_rails_app.sh
+```
+
+### 3. Create Your Rails Application
+
+<Tabs>
+  <Tab title="PostgreSQL (Default)">
+    ```bash
+    ./templates/rails-modern/create_rails_app.sh MyAwesomeApp
+    ```
+    
+    This creates a Rails app with PostgreSQL as the database.
+  </Tab>
+  <Tab title="SQLite">
+    ```bash
+    ./templates/rails-modern/create_rails_app.sh MyAwesomeApp sqlite
+    ```
+    
+    This creates a Rails app with SQLite as the database.
+  </Tab>
+</Tabs>
+
+<Warning>
+  The app will be created in the parent directory (`../myawesomeapp`) to keep templatizer independent.
+</Warning>
+
+### 4. Navigate to Your New App
+
+```bash
+cd ../myawesomeapp
+```
+
+### 5. Start Development
+
+```bash
+bin/dev
+```
+
+This command starts both:
+- Rails server on port 3000
+- Tailwind CSS watcher for live style updates
+
+### 6. Visit Your Application
+
+Open your browser and navigate to:
+- **Main app**: http://localhost:3000
+- **Email viewer**: http://localhost:3000/letter_opener
+
+## What the Script Does
+
+The `create_rails_app.sh` script automates the entire setup process:
+
+<AccordionGroup>
+  <Accordion title="1. Rails App Generation" icon="gear">
+    - Creates a new Rails 8 application
+    - Configures PostgreSQL (default) or SQLite as the database
+    - Sets up Tailwind CSS for styling
+    - Configures Importmap for JavaScript
+    - Skips unnecessary initial files
+  </Accordion>
+  
+  <Accordion title="2. Authentication System" icon="lock">
+    - Generates User and Session models
+    - Creates authentication concern
+    - Sets up secure password handling with bcrypt
+    - Configures session management
+    - Adds admin role support
+    - Implements password reset functionality
+    - Sets up email confirmation
+    - Configures magic link authentication
+  </Accordion>
+  
+  <Accordion title="3. Controllers and Views" icon="code">
+    - Creates ApplicationController with authentication
+    - Sets up HomeController for landing page
+    - Creates SessionsController for sign in/out
+    - Creates SignUpsController for user registration
+    - Creates PasswordResetsController
+    - Creates EmailConfirmationsController
+    - Creates MagicLinksController
+    - Generates beautiful, responsive views
+  </Accordion>
+  
+  <Accordion title="4. Database Setup" icon="database">
+    - Creates database (PostgreSQL or SQLite)
+    - Runs all migrations
+    - Sets up proper indexes for performance
+    - Configures session management
+  </Accordion>
+  
+  <Accordion title="5. UI Components" icon="palette">
+    - Modern landing page with hero section
+    - Responsive navigation with user menu
+    - Beautiful forms with validation
+    - Flash message system
+    - Tailwind CSS styling
+    - Mobile-first design
+  </Accordion>
+</AccordionGroup>
+
+## Project Structure
+
+After creation, your app will have the following structure:
+
+```bash
+app/
+├── controllers/
+│   ├── application_controller.rb
+│   ├── concerns/
+│   │   └── authentication.rb        # Authentication logic
+│   ├── sessions_controller.rb       # Sign in/out
+│   ├── sign_ups_controller.rb       # User registration
+│   ├── password_resets_controller.rb
+│   ├── email_confirmations_controller.rb
+│   └── magic_links_controller.rb
+├── models/
+│   ├── user.rb                      # User model with authentication
+│   ├── session.rb                   # Session management
+│   └── current.rb                   # Current user context
+├── views/
+│   ├── layouts/
+│   │   ├── application.html.erb
+│   │   └── mailer.html.erb
+│   ├── home/
+│   ├── sessions/
+│   ├── sign_ups/
+│   ├── password_resets/
+│   └── email_confirmations/
+├── mailers/
+│   ├── application_mailer.rb
+│   ├── password_resets_mailer.rb
+│   └── email_confirmations_mailer.rb
+└── javascript/
+    └── controllers/                 # Stimulus controllers
+```
+
+## Configuration Files
+
+Key configuration files in your new app:
+
+<CodeGroup>
+```ruby Gemfile
+# Core gems
+gem "rails", "~> 8.1.0"
+gem "pg"  # or sqlite3
+gem "bcrypt"
+
+# UI & JavaScript
+gem "tailwindcss-rails"
+gem "turbo-rails"
+gem "stimulus-rails"
+gem "importmap-rails"
+
+# Solid gems
+gem "solid_cache"
+gem "solid_queue"
+gem "solid_cable"
+
+# Development
+gem "letter_opener"
+gem "letter_opener_web"
+
+# Pagination
+gem "kaminari"
+```
+
+```ruby config/routes.rb
+Rails.application.routes.draw do
+  root "home#index"
+  
+  # Authentication routes
+  get "sign_up", to: "sign_ups#new"
+  post "sign_up", to: "sign_ups#create"
+  get "sign_in", to: "sessions#new"
+  post "sign_in", to: "sessions#create"
+  delete "sign_out", to: "sessions#destroy"
+  
+  # Password reset
+  resources :password_resets, only: [:new, :create, :edit, :update]
+  
+  # Email confirmation
+  resources :email_confirmations, only: [:show]
+  
+  # Magic links
+  resources :magic_links, only: [:new, :create, :show]
+  
+  # Development email viewer
+  mount LetterOpenerWeb::Engine, at: "/letter_opener" if Rails.env.development?
+end
+```
+
+```javascript config/tailwind.config.js
+module.exports = {
+  content: [
+    './app/views/**/*.html.erb',
+    './app/helpers/**/*.rb',
+    './app/javascript/**/*.js'
+  ],
+  theme: {
+    extend: {},
+  },
+  plugins: [],
+}
+```
+</CodeGroup>
+
+## Development Workflow
+
+### Starting Development
+
+<Tabs>
+  <Tab title="Full Stack (Recommended)">
+    ```bash
+    # Starts Rails server + Tailwind watcher
+    bin/dev
+    ```
+  </Tab>
+  <Tab title="Individual Services">
+    ```bash
+    # Start Rails server
+    bin/rails server
+    
+    # Start Tailwind watcher (in separate terminal)
+    bin/rails tailwindcss:watch
+    ```
+  </Tab>
+</Tabs>
+
+### Database Operations
+
+```bash
+# Create database
+rails db:create
+
+# Run migrations
+rails db:migrate
+
+# Seed database (if you have seeds)
+rails db:seed
+
+# Reset database (drop, create, migrate)
+rails db:reset
+
+# Rollback last migration
+rails db:rollback
+```
+
+### Testing
+
+```bash
+# Run all tests
+bin/rails test
+
+# Run specific test file
+bin/rails test test/models/user_test.rb
+
+# Run specific test
+bin/rails test test/models/user_test.rb:10
+```
+
+### Code Quality
+
+```bash
+# Run RuboCop linter
+bin/rubocop
+
+# Auto-fix RuboCop issues
+bin/rubocop -a
+
+# Run Brakeman security scan
+bin/brakeman
+```
+
+## Customization
+
+### Branding
+
+<Steps>
+  <Step title="Update App Name">
+    Edit `config/application.rb`:
+    
+    ```ruby
+    module MyAwesomeApp
+      class Application < Rails::Application
+        config.application_name = "My Awesome App"
+      end
+    end
+    ```
+  </Step>
+  
+  <Step title="Customize Colors">
+    Modify `config/tailwind.config.js`:
+    
+    ```javascript
+    theme: {
+      extend: {
+        colors: {
+          'brand': '#3B82F6',
+          'accent': '#10B981',
+        }
+      },
+    }
+    ```
+  </Step>
+  
+  <Step title="Update Landing Page">
+    Edit `app/views/home/index.html.erb` to customize your landing page content.
+  </Step>
+  
+  <Step title="Replace Logo">
+    Update the SVG logo in your layout views with your own branding.
+  </Step>
+</Steps>
+
+### Adding Features
+
+<CodeGroup>
+```bash Generate Model
+# Create a new model
+rails generate model Post title:string body:text user:references
+
+# Run migration
+rails db:migrate
+```
+
+```bash Generate Controller
+# Create a controller with actions
+rails generate controller Posts index show new create edit update destroy
+```
+
+```bash Generate Scaffold
+# Generate complete CRUD for a resource
+rails generate scaffold Article title:string content:text published:boolean
+```
+</CodeGroup>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Database Connection Issues" icon="database">
+    ```bash
+    # Check PostgreSQL status
+    sudo service postgresql status
+    
+    # Start PostgreSQL
+    sudo service postgresql start
+    
+    # Create database manually
+    createdb myapp_development
+    
+    # Check database.yml configuration
+    cat config/database.yml
+    ```
+  </Accordion>
+  
+  <Accordion title="Missing Dependencies" icon="exclamation-triangle">
+    ```bash
+    # Install missing Ruby gems
+    bundle install
+    
+    # Install missing Node modules
+    npm install
+    
+    # Rebuild Tailwind CSS
+    rails tailwindcss:build
+    
+    # Clear cache
+    rails tmp:clear
+    ```
+  </Accordion>
+  
+  <Accordion title="Permission Issues" icon="lock">
+    ```bash
+    # Fix script permissions
+    chmod +x templates/rails-modern/create_rails_app.sh
+    
+    # Fix bin directory permissions
+    chmod +x bin/*
+    
+    # Fix database directory permissions (SQLite)
+    chmod 755 storage
+    ```
+  </Accordion>
+  
+  <Accordion title="Port Already in Use" icon="server">
+    ```bash
+    # Find process using port 3000
+    lsof -i :3000
+    
+    # Kill the process (replace PID with actual process ID)
+    kill -9 PID
+    
+    # Or start on different port
+    rails server -p 3001
+    ```
+  </Accordion>
+  
+  <Accordion title="Tailwind CSS Not Working" icon="palette">
+    ```bash
+    # Rebuild Tailwind CSS
+    rails tailwindcss:build
+    
+    # Check if Tailwind watcher is running
+    # Should be started automatically with bin/dev
+    
+    # Force rebuild
+    rails tailwindcss:build --force
+    ```
+  </Accordion>
+</AccordionGroup>
+
+### Getting Help
+
+<Tip>
+  Check these resources when troubleshooting:
+  
+  - **Rails logs**: `tail -f log/development.log`
+  - **Browser console**: Check for JavaScript errors
+  - **Database logs**: Check PostgreSQL logs
+  - **Verify dependencies**: Ensure all required software is installed
+</Tip>
+
+## Email Development
+
+In development, emails are captured by Letter Opener Web:
+
+```bash
+# Visit the email viewer
+open http://localhost:3000/letter_opener
+```
+
+All sent emails (password resets, confirmations, magic links) appear here for easy testing.
+
+<Note>
+  Mailer configuration is in `config/initializers/action_mailer.rb`, not in environment files.
+</Note>
+
+## Deployment
+
+Deployment is **optional** and flexible:
+
+<CardGroup cols={2}>
+  <Card title="Kamal (Optional)" icon="docker">
+    Deploy to your own VPS with Docker. See deployment documentation for full setup.
+  </Card>
+  <Card title="Platform Services" icon="cloud">
+    Deploy to Heroku, Render, Fly.io, Railway, or similar platforms.
+  </Card>
+</CardGroup>
+
+### Quick Deployment Notes
+
+<Tabs>
+  <Tab title="Kamal">
+    ```bash
+    # Add Kamal gem
+    bundle add kamal
+    
+    # Initialize Kamal
+    bin/rails kamal:install
+    
+    # Edit config/deploy.yml and secrets
+    
+    # Deploy
+    kamal deploy
+    ```
+  </Tab>
+  <Tab title="Other Platforms">
+    Set production environment variables:
+    - `RAILS_MASTER_KEY` (from config/master.key)
+    - Database credentials
+    - Any custom environment variables
+    
+    Follow platform-specific Rails deployment guides.
+  </Tab>
+</Tabs>
+
+## Next Steps
+
+<Steps>
+  <Step title="Explore Your App">
+    Try creating an account and testing all authentication features.
+  </Step>
+  
+  <Step title="Customize Branding">
+    Update colors, logo, and content to match your brand.
+  </Step>
+  
+  <Step title="Add Features">
+    Build your application-specific features on top of the solid foundation.
+  </Step>
+  
+  <Step title="Set Up Testing">
+    Add comprehensive test coverage for your features.
+  </Step>
+  
+  <Step title="Configure Production">
+    Set up deployment and production environment.
+  </Step>
+</Steps>
+
+## Support Resources
+
+<CardGroup cols={3}>
+  <Card title="Rails Guides" icon="book" href="https://guides.rubyonrails.org/">
+    Official Rails documentation
+  </Card>
+  <Card title="Tailwind CSS" icon="palette" href="https://tailwindcss.com/docs">
+    Tailwind CSS documentation
+  </Card>
+  <Card title="Hotwire" icon="bolt" href="https://hotwired.dev/">
+    Hotwire (Turbo & Stimulus) docs
+  </Card>
+</CardGroup>

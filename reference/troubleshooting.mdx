@@ -1,0 +1,364 @@
+---
+title: 'Troubleshooting'
+description: 'Common issues and solutions when using Templatizer'
+icon: 'wrench'
+---
+
+This guide covers common issues and their solutions when using Templatizer.
+
+## Critical Issues (Fixed in Current Version)
+
+<Warning>
+All critical issues listed below have been fixed in the current version. If you're using an older version, please update to the latest release.
+</Warning>
+
+### Authentication System Errors
+
+<Accordion title="NoMethodError: undefined method 'unauthenticated_access_only'">
+
+**Error Message:**
+```
+NoMethodError (undefined method 'unauthenticated_access_only' for class SignUpsController)
+```
+
+**Root Cause:** The `unauthenticated_access_only` method was defined as an instance method instead of a class method.
+
+**Solution:** This issue is now fixed. The template properly defines this method in the `class_methods` block:
+
+```ruby
+class_methods do
+  def unauthenticated_access_only(**options)
+    allow_unauthenticated_access(**options)
+    before_action -> { redirect_to root_path if authenticated? }, **options
+  end
+end
+```
+
+**If you encounter this in an existing app:**
+
+<Steps>
+  <Step title="Update Authentication Concern">
+    Update `app/controllers/concerns/authentication.rb`
+  </Step>
+  <Step title="Move Method">
+    Move `unauthenticated_access_only` into the `class_methods` block
+  </Step>
+  <Step title="Restart Server">
+    Restart your Rails server
+  </Step>
+</Steps>
+
+</Accordion>
+
+<Accordion title="ActionController::RoutingError: No route matches [GET] '/sign_up'">
+
+**Error Message:**
+```
+ActionController::RoutingError (No route matches [GET] "/sign_up")
+```
+
+**Root Cause:** Navigation links were pointing to `/sign_up` instead of `/sign_up/new`.
+
+**Solution:** All navigation links now use correct route helpers:
+- Sign up form: `new_sign_up_path` → `/sign_up/new`
+- Sign in form: `new_session_path` → `/session/new`
+
+**If you encounter this in an existing app:**
+
+<Steps>
+  <Step title="Update Layout">
+    Update navigation links in `app/views/layouts/application.html.erb`
+  </Step>
+  <Step title="Update Home Page">
+    Update home page links in `app/views/home/index.html.erb`
+  </Step>
+  <Step title="Fix Paths">
+    Change `sign_up_path` to `new_sign_up_path`
+  </Step>
+</Steps>
+
+</Accordion>
+
+### Database Conflicts
+
+<Accordion title="PG::DuplicateTable: ERROR: relation 'users' already exists">
+
+**Error Message:**
+```
+PG::DuplicateTable: ERROR: relation "users" already exists
+```
+
+**Root Cause:** Running the script multiple times without proper database cleanup.
+
+**Solution:** The template now includes smart conflict detection:
+- Automatically detects existing databases
+- Prompts user for overwrite confirmation
+- Performs clean database reset when needed
+
+**Manual database reset:**
+```bash
+rails db:drop db:create db:migrate
+```
+
+</Accordion>
+
+<Accordion title="ActiveRecord::DuplicateMigrationNameError">
+
+**Error Message:**
+```
+ActiveRecord::DuplicateMigrationNameError: Multiple migrations have the name AddIndexesToUsers
+```
+
+**Root Cause:** Script was creating duplicate migration files.
+
+**Solution:** The template now:
+- Finds existing generated migrations
+- Updates content without creating duplicates
+- Handles index creation intelligently
+
+</Accordion>
+
+<Accordion title="PG::DuplicateTable: ERROR: relation 'index_users_on_email_address' already exists">
+
+**Error Message:**
+```
+PG::DuplicateTable: ERROR: relation "index_users_on_email_address" already exists
+```
+
+**Root Cause:** Rails automatically creates indexes for `string:uniq` fields, but migrations were trying to create them again.
+
+**Solution:** The template now:
+- Only adds necessary indexes in migrations
+- Avoids duplicate index creation
+- Handles unique constraints properly
+
+</Accordion>
+
+### Tailwind CSS Issues
+
+<Accordion title="Specified input file does not exist">
+
+**Error Message:**
+```
+Specified input file ./app/assets/tailwind/application.css does not exist
+```
+
+**Root Cause:** Tailwind build command expected an input file that wasn't created.
+
+**Solution:** The template now:
+- Creates required input file automatically
+- Sets up proper Tailwind directory structure
+- Ensures build process works correctly
+
+</Accordion>
+
+## Debugging Steps
+
+<Steps>
+  <Step title="Check Server Logs">
+    Look at your Rails server output for specific error messages:
+    ```bash
+    bin/dev
+    ```
+  </Step>
+  
+  <Step title="Test Sample Application">
+    Use the included sample app to verify functionality:
+    ```bash
+    ./scripts/test-sample-app.sh
+    cd sample-app
+    bin/dev
+    ```
+  </Step>
+  
+  <Step title="Debug Template">
+    Use debug mode for detailed output:
+    ```bash
+    ./scripts/debug-template.sh rails-modern detailed
+    ```
+  </Step>
+  
+  <Step title="Check Routes">
+    Verify your routes are correct:
+    ```bash
+    rails routes | grep -E "(session|sign_up)"
+    ```
+  </Step>
+  
+  <Step title="Database Status">
+    Check your database state:
+    ```bash
+    rails db:version
+    rails db:migrate:status
+    ```
+  </Step>
+</Steps>
+
+## Manual Fixes
+
+### Fix Authentication Concern
+
+If you have the old authentication concern:
+
+```ruby app/controllers/concerns/authentication.rb
+module Authentication
+  extend ActiveSupport::Concern
+
+  included do
+    before_action :require_authentication
+    helper_method :authenticated?
+  end
+
+  class_methods do
+    def allow_unauthenticated_access(**options)
+      skip_before_action :require_authentication, **options
+    end
+
+    def require_admin_access(**options)
+      before_action :require_admin, **options
+    end
+
+    # MOVE THIS METHOD HERE
+    def unauthenticated_access_only(**options)
+      allow_unauthenticated_access(**options)
+      before_action -> { redirect_to root_path if authenticated? }, **options
+    end
+  end
+
+  # ... rest of the concern
+end
+```
+
+### Fix Navigation Links
+
+Update your view files:
+
+```erb app/views/layouts/application.html.erb
+<%= link_to "Sign up", new_sign_up_path, class: "..." %>
+```
+
+```erb app/views/home/index.html.erb
+<%= link_to "Get started", new_sign_up_path, class: "..." %>
+```
+
+### Fix Routes
+
+Update your routes file:
+
+```ruby config/routes.rb
+Rails.application.routes.draw do
+  get "up" => "rails/health#show", as: :rails_health_check
+  root "home#index"
+
+  resource :session, only: [:new, :create, :destroy]
+  resource :sign_up, only: [:new, :create]
+end
+```
+
+## Prevention
+
+<CardGroup cols={2}>
+  <Card title="Use Latest Template" icon="download">
+    Always use the latest version:
+    ```bash
+    git pull origin main
+    ```
+  </Card>
+  
+  <Card title="Test Before Use" icon="flask">
+    Test the template first:
+    ```bash
+    ./scripts/test-template.sh rails-modern
+    ```
+  </Card>
+  
+  <Card title="Clean Environment" icon="broom">
+    Start with a clean environment:
+    ```bash
+    rm -rf ../test-app
+    ```
+  </Card>
+  
+  <Card title="Check Requirements" icon="clipboard-check">
+    Ensure you have:
+    - Ruby 3.1+
+    - Rails 8.0+
+    - PostgreSQL 14+
+    - Node.js 18+
+  </Card>
+</CardGroup>
+
+## Getting Help
+
+<AccordionGroup>
+  <Accordion title="Check Documentation" icon="book">
+    - README.md - Complete overview
+    - Quick Start Guide - Getting started
+    - Contributing Guide - Development guide
+  </Accordion>
+  
+  <Accordion title="Use Debug Tools" icon="terminal">
+    ```bash
+    # Debug template with detailed output
+    ./scripts/debug-template.sh rails-modern detailed
+    
+    # Test sample application
+    ./scripts/test-sample-app.sh
+    ```
+  </Accordion>
+  
+  <Accordion title="Check System Requirements" icon="server">
+    Ensure you have the required dependencies:
+    - Ruby 3.1+
+    - Rails 8.0+
+    - PostgreSQL 14+
+    - Node.js 18+
+  </Accordion>
+  
+  <Accordion title="Report Issues" icon="bug">
+    When reporting issues, include:
+    - Template name and version
+    - Steps to reproduce
+    - Error messages and logs
+    - System information (OS, Ruby version, etc.)
+  </Accordion>
+</AccordionGroup>
+
+## Verification Checklist
+
+After creating an app, verify these work:
+
+<Tabs>
+  <Tab title="Essential Checks">
+    - Home page loads: http://localhost:3000
+    - Sign up form: http://localhost:3000/sign_up/new
+    - Sign in form: http://localhost:3000/session/new
+    - User registration works
+    - User login works
+    - User logout works
+  </Tab>
+  
+  <Tab title="Technical Checks">
+    - Navigation links work correctly
+    - Database migrations run successfully
+    - Tailwind CSS styling loads correctly
+    - No authentication errors in server logs
+    - No routing errors in server logs
+  </Tab>
+</Tabs>
+
+## Success Indicators
+
+<Check>
+Your app is working correctly when:
+- No authentication errors in server logs
+- All navigation links work
+- Users can register and login
+- Database migrations complete successfully
+- Tailwind CSS styling appears correctly
+- No routing errors in server logs
+</Check>
+
+<Note>
+Need more help? Check the [Quick Start Guide](/quickstart) or review the [Contributing Guide](/reference/contributing).
+</Note>

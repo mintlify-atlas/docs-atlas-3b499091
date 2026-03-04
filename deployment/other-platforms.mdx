@@ -1,0 +1,472 @@
+---
+title: Other Platform Deployments
+description: Deploy your Rails application to Heroku, Render, Fly.io, Railway, and other hosting platforms
+---
+
+You can deploy your Templatizer-generated application to any Rails-compatible hosting platform. The template doesn't lock you into any specific deployment method—it's a standard Rails 8 app that works anywhere.
+
+<Note>
+  No special configuration is required. Just ensure you set the required environment variables and database for your chosen platform.
+</Note>
+
+## Popular Platforms
+
+<CardGroup cols={2}>
+  <Card title="Heroku" icon="h" iconType="solid">
+    Easy deployment with managed services
+  </Card>
+  <Card title="Render" icon="server">
+    Modern platform with automatic deployments
+  </Card>
+  <Card title="Fly.io" icon="plane">
+    Global edge deployment with Docker
+  </Card>
+  <Card title="Railway" icon="train">
+    Simple deployments from GitHub
+  </Card>
+</CardGroup>
+
+## Heroku
+
+Heroku provides managed PostgreSQL, Redis, and easy deployments.
+
+<Steps>
+  <Step title="Install Heroku CLI">
+    ```bash
+    # Install Heroku CLI
+    brew tap heroku/brew && brew install heroku
+    
+    # Login
+    heroku login
+    ```
+  </Step>
+  
+  <Step title="Create Heroku App">
+    ```bash
+    # Create app
+    heroku create your-app-name
+    
+    # Add PostgreSQL (if using PostgreSQL)
+    heroku addons:create heroku-postgresql:mini
+    
+    # Add Redis (if needed)
+    heroku addons:create heroku-redis:mini
+    ```
+  </Step>
+  
+  <Step title="Configure Environment">
+    ```bash
+    # Set Rails master key
+    heroku config:set RAILS_MASTER_KEY=$(cat config/master.key)
+    
+    # Set mailer host
+    heroku config:set MAILER_HOST=your-app-name.herokuapp.com
+    ```
+  </Step>
+  
+  <Step title="Deploy">
+    ```bash
+    # Deploy to Heroku
+    git push heroku main
+    
+    # Run migrations
+    heroku run rails db:migrate
+    
+    # Open your app
+    heroku open
+    ```
+  </Step>
+</Steps>
+
+### Heroku Configuration
+
+Add these to your Heroku config:
+
+| Variable | Value | Required |
+|----------|-------|----------|
+| `RAILS_MASTER_KEY` | From `config/master.key` | Yes |
+| `DATABASE_URL` | Auto-set by Heroku PostgreSQL | Yes |
+| `MAILER_HOST` | Your app domain | Yes |
+| `RAILS_ENV` | `production` | Auto-set |
+
+<Tip>
+  Heroku automatically sets `DATABASE_URL` when you add the PostgreSQL addon.
+</Tip>
+
+## Render
+
+Render provides automatic deployments from GitHub with managed databases.
+
+<Steps>
+  <Step title="Connect Repository">
+    1. Go to [render.com](https://render.com)
+    2. Click "New +" → "Web Service"
+    3. Connect your GitHub repository
+  </Step>
+  
+  <Step title="Configure Service">
+    Set the following:
+    
+    | Setting | Value |
+    |---------|-------|
+    | **Name** | your-app-name |
+    | **Environment** | Ruby |
+    | **Build Command** | `bundle install; bundle exec rails assets:precompile` |
+    | **Start Command** | `bundle exec rails server -b 0.0.0.0 -p $PORT` |
+  </Step>
+  
+  <Step title="Add PostgreSQL Database">
+    1. Click "New +" → "PostgreSQL"
+    2. Name your database
+    3. Copy the **Internal Database URL**
+  </Step>
+  
+  <Step title="Configure Environment Variables">
+    Add these environment variables in Render:
+    
+    ```bash
+    RAILS_MASTER_KEY=your-master-key-from-config
+    DATABASE_URL=your-render-postgres-url
+    MAILER_HOST=your-app.onrender.com
+    RAILS_ENV=production
+    ```
+  </Step>
+  
+  <Step title="Deploy">
+    Render automatically deploys when you push to your main branch.
+    
+    Monitor the build logs in the Render dashboard.
+  </Step>
+</Steps>
+
+<Note>
+  Render free tier instances spin down after 15 minutes of inactivity. Use a paid plan for production apps.
+</Note>
+
+## Fly.io
+
+Fly.io deploys your app globally with Docker containers.
+
+<Steps>
+  <Step title="Install Fly CLI">
+    ```bash
+    # Install Fly CLI
+    curl -L https://fly.io/install.sh | sh
+    
+    # Login
+    fly auth login
+    ```
+  </Step>
+  
+  <Step title="Launch App">
+    ```bash
+    # Initialize Fly app
+    fly launch
+    
+    # Follow the prompts to:
+    # - Name your app
+    # - Choose a region
+    # - Set up PostgreSQL (if needed)
+    ```
+  </Step>
+  
+  <Step title="Configure Secrets">
+    ```bash
+    # Set Rails master key
+    fly secrets set RAILS_MASTER_KEY=$(cat config/master.key)
+    
+    # Set mailer host
+    fly secrets set MAILER_HOST=your-app.fly.dev
+    ```
+  </Step>
+  
+  <Step title="Deploy">
+    ```bash
+    # Deploy to Fly.io
+    fly deploy
+    
+    # Open your app
+    fly open
+    ```
+  </Step>
+</Steps>
+
+### Fly.io Configuration
+
+Edit `fly.toml` if needed:
+
+```toml fly.toml
+app = "your-app-name"
+primary_region = "sjc"
+
+[env]
+  RAILS_ENV = "production"
+  RAILS_LOG_TO_STDOUT = "true"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = true
+  auto_start_machines = true
+```
+
+<Tip>
+  Use `fly postgres create` for a managed PostgreSQL database, or `fly volumes create` for SQLite with persistent storage.
+</Tip>
+
+## Railway
+
+Railway offers simple deployments with automatic builds from GitHub.
+
+<Steps>
+  <Step title="Connect Repository">
+    1. Go to [railway.app](https://railway.app)
+    2. Click "New Project" → "Deploy from GitHub repo"
+    3. Select your repository
+  </Step>
+  
+  <Step title="Add PostgreSQL">
+    1. Click "New" → "Database" → "Add PostgreSQL"
+    2. Railway automatically sets `DATABASE_URL`
+  </Step>
+  
+  <Step title="Configure Environment Variables">
+    Add in Railway dashboard:
+    
+    ```bash
+    RAILS_MASTER_KEY=your-master-key
+    MAILER_HOST=your-app.up.railway.app
+    RAILS_ENV=production
+    ```
+  </Step>
+  
+  <Step title="Deploy">
+    Railway automatically deploys on git push.
+    
+    Monitor builds in the Railway dashboard.
+  </Step>
+</Steps>
+
+<Note>
+  Railway provides a generous free tier with $5/month credit. Production apps typically need a paid plan.
+</Note>
+
+## Other Platforms
+
+Your application works with any Rails-compatible platform:
+
+### AWS (Elastic Beanstalk)
+
+1. Install EB CLI: `pip install awsebcli`
+2. Initialize: `eb init`
+3. Create environment: `eb create production`
+4. Set environment variables in AWS Console
+5. Deploy: `eb deploy`
+
+### DigitalOcean App Platform
+
+1. Create app in DigitalOcean dashboard
+2. Connect GitHub repository
+3. Configure build and run commands
+4. Add PostgreSQL database component
+5. Set environment variables
+
+### Google Cloud Run
+
+1. Build Docker image: `gcloud builds submit`
+2. Deploy: `gcloud run deploy`
+3. Set environment variables with `--set-env-vars`
+4. Connect to Cloud SQL for PostgreSQL
+
+## Common Configuration
+
+Regardless of platform, always configure:
+
+<ResponseField name="RAILS_ENV" type="string" required>
+  Set to `production`
+</ResponseField>
+
+<ResponseField name="RAILS_MASTER_KEY" type="string" required>
+  From `config/master.key` - keep this secret
+</ResponseField>
+
+<ResponseField name="DATABASE_URL" type="string" required>
+  PostgreSQL or SQLite database URL
+</ResponseField>
+
+<ResponseField name="MAILER_HOST" type="string" required>
+  Your app's domain for email links
+</ResponseField>
+
+<ResponseField name="SECRET_KEY_BASE" type="string">
+  Usually derived from RAILS_MASTER_KEY automatically
+</ResponseField>
+
+## Database Options
+
+### PostgreSQL (Recommended)
+
+Most platforms offer managed PostgreSQL:
+
+- **Heroku**: Heroku PostgreSQL addon
+- **Render**: Built-in PostgreSQL service
+- **Fly.io**: `fly postgres create`
+- **Railway**: Add PostgreSQL database
+- **AWS**: RDS PostgreSQL
+
+### SQLite
+
+For SQLite in production:
+
+<Warning>
+  SQLite requires persistent storage and works best with single-server deployments. Not recommended for high-traffic apps.
+</Warning>
+
+- **Fly.io**: Use persistent volumes (`fly volumes create`)
+- **Render**: Use persistent disks
+- Most platforms support volumes for SQLite file storage
+
+## Email Configuration
+
+Configure SMTP for production emails:
+
+### CloudMailin
+
+```bash
+# Set CloudMailin SMTP URL
+CLOUDMAILIN_SMTP_URL=smtp://username:password@smtp.cloudmailin.net:587
+MAILER_HOST=your-app.com
+```
+
+### SendGrid
+
+```bash
+# Configure in your platform's environment variables
+SMTP_ADDRESS=smtp.sendgrid.net
+SMTP_PORT=587
+SMTP_USERNAME=apikey
+SMTP_PASSWORD=your-sendgrid-api-key
+MAILER_HOST=your-app.com
+```
+
+### Mailgun
+
+```bash
+SMTP_ADDRESS=smtp.mailgun.org
+SMTP_PORT=587
+SMTP_USERNAME=your-mailgun-smtp-username
+SMTP_PASSWORD=your-mailgun-smtp-password
+MAILER_HOST=your-app.com
+```
+
+## SSL/HTTPS
+
+All major platforms provide automatic SSL:
+
+<Check>Heroku: Automatic SSL for all apps</Check>
+<Check>Render: Free SSL with automatic renewal</Check>
+<Check>Fly.io: Automatic SSL certificates</Check>
+<Check>Railway: Built-in SSL support</Check>
+
+No additional configuration needed!
+
+## Deployment Checklist
+
+Before deploying to any platform:
+
+<Steps>
+  <Step title="Test Locally">
+    Ensure your app runs in production mode locally:
+    
+    ```bash
+    RAILS_ENV=production bin/rails assets:precompile
+    RAILS_ENV=production bin/rails server
+    ```
+  </Step>
+  
+  <Step title="Set Environment Variables">
+    Configure all required variables on your platform:
+    - `RAILS_MASTER_KEY`
+    - `DATABASE_URL`
+    - `MAILER_HOST`
+    - `RAILS_ENV=production`
+  </Step>
+  
+  <Step title="Configure Database">
+    Set up production database:
+    - PostgreSQL (recommended)
+    - Or SQLite with persistent storage
+  </Step>
+  
+  <Step title="Configure Email">
+    Set up SMTP for production emails:
+    - CloudMailin, SendGrid, Mailgun, etc.
+    - Test password reset and confirmation emails
+  </Step>
+  
+  <Step title="Deploy and Test">
+    Deploy and verify:
+    - App loads correctly
+    - User registration works
+    - Email confirmation sends
+    - Password reset functions
+    - SSL/HTTPS is enabled
+  </Step>
+</Steps>
+
+## Need More Control?
+
+If you want full control over your infrastructure:
+
+<Card title="Deploy with Kamal" icon="docker" href="/deployment/kamal">
+  Use Kamal to deploy to your own VPS with Docker containers
+</Card>
+
+## Troubleshooting
+
+### Assets Not Loading
+
+```bash
+# Precompile assets
+RAILS_ENV=production bin/rails assets:precompile
+
+# Ensure platform runs asset precompilation in build step
+```
+
+### Database Connection Fails
+
+```bash
+# Check DATABASE_URL is set
+echo $DATABASE_URL
+
+# Verify database is accessible
+bin/rails db:migrate:status
+```
+
+### Emails Not Sending
+
+```bash
+# Verify SMTP settings
+bin/rails console
+> ActionMailer::Base.smtp_settings
+
+# Check MAILER_HOST is set
+echo $MAILER_HOST
+```
+
+## Learn More
+
+<CardGroup cols={2}>
+  <Card title="Deployment Overview" icon="rocket" href="/deployment/overview">
+    General deployment information and checklist
+  </Card>
+  <Card title="Kamal Deployment" icon="docker" href="/deployment/kamal">
+    Deploy to your own VPS with full control
+  </Card>
+  <Card title="Configuration" icon="gear" href="/configuration/environment">
+    Environment variables and configuration
+  </Card>
+  <Card title="Production Setup" icon="server" href="/guides/production">
+    Production best practices and optimization
+  </Card>
+</CardGroup>
