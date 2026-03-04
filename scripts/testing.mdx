@@ -221,6 +221,116 @@ The `run-tests.sh` script runs the complete test suite across all templates and 
   Template execution tests are automatically skipped in CI environments (when `$CI` is set) to avoid long-running tests. Configuration and structure validation still runs.
 </Tip>
 
+## Test Sample App Script
+
+The `test-sample-app.sh` script tests an existing sample application to ensure all features are working correctly after creation.
+
+### Usage
+
+```bash
+./scripts/test-sample-app.sh
+```
+
+<Note>
+  This script expects a `sample-app` directory in the parent directory (`../sample-app`). Create it first using the template creation script.
+</Note>
+
+### Test Coverage
+
+The script performs 10 comprehensive tests:
+
+<Steps>
+  <Step title="Database Connection">
+    Verifies Rails can connect to the database successfully.
+  </Step>
+  
+  <Step title="Migrations">
+    Checks that database migrations have been applied correctly.
+  </Step>
+  
+  <Step title="Models">
+    Tests that User and Session models are accessible and working.
+  </Step>
+  
+  <Step title="Routes">
+    Validates that authentication routes are properly configured.
+  </Step>
+  
+  <Step title="Tailwind CSS">
+    Ensures Tailwind CSS can compile successfully.
+  </Step>
+  
+  <Step title="Server Startup">
+    Tests that the Rails server can start on port 3001.
+  </Step>
+  
+  <Step title="Authentication System">
+    Verifies the authentication system is properly implemented.
+  </Step>
+  
+  <Step title="File Structure">
+    Checks that all required files exist (controllers, models, views, config).
+  </Step>
+  
+  <Step title="Dependencies">
+    Validates that all gems are properly installed.
+  </Step>
+  
+  <Step title="Configuration">
+    Ensures application and database configuration files exist.
+  </Step>
+</Steps>
+
+### Example Output
+
+```bash
+🧪 Testing Sample App
+================================================
+[TEST] Testing database connection...
+✅ Database connection: OK
+[TEST] Testing migrations...
+✅ Migrations: OK
+[TEST] Testing models...
+✅ Models: OK
+[TEST] Testing routes...
+✅ Routes: OK
+[TEST] Testing Tailwind CSS compilation...
+✅ Tailwind CSS: OK
+[TEST] Testing server startup...
+✅ Server startup: OK
+[TEST] Testing authentication system...
+✅ Authentication system: OK
+[TEST] Testing file structure...
+✅ app/controllers/application_controller.rb: EXISTS
+✅ app/models/user.rb: EXISTS
+✅ app/models/session.rb: EXISTS
+✅ app/views/layouts/application.html.erb: EXISTS
+✅ config/routes.rb: EXISTS
+✅ Gemfile: EXISTS
+✅ bin/dev: EXISTS
+[TEST] Testing dependencies...
+✅ Dependencies: OK
+[TEST] Testing configuration...
+✅ Configuration: OK
+
+📊 Test Results Summary
+================================================
+✅ Sample app is working correctly!
+🎯 All core features are functional:
+  - Database connection and migrations
+  - User authentication system
+  - Modern UI with Tailwind CSS
+  - Proper file structure
+  - Configuration and dependencies
+
+🚀 Ready to use! Start the server with:
+  cd sample-app
+  bin/dev
+  Visit http://localhost:3000
+
+Sample app testing completed successfully! 🎉
+```
+
 ## Test Results Tracking
 
 The test suite tracks three metrics:
